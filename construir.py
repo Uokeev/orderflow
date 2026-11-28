@@ -24,11 +24,7 @@ if PREVIEW:
 BASE = cfg["base_url"].rstrip("/") + "/"
 e = lambda s: html.escape(str(s), quote=True)
 
-FUENTES = (
-    '<link rel="preconnect" href="https://fonts.googleapis.com">'
-    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Young+Serif&display=swap">'
-)
+FUENTES = ""  # fuentes del sistema (San Francisco en iPhone, Roboto en Android), como una app real
 
 
 def pagina(titulo, cuerpo, raiz, tipo, extra_head="", p=""):
@@ -53,15 +49,16 @@ def pagina(titulo, cuerpo, raiz, tipo, extra_head="", p=""):
 """
 
 
-def resumen_pedido():
-    filas = [
-        ("Producto", cfg["producto"]),
-        ("Porciones", cfg["porciones"]),
-        ("Entrega", cfg["fecha"]),
-        ("Detalle", cfg["detalle"].capitalize()),
-    ]
-    dl = "".join(f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in filas)
-    return f"""<dl class="resumen">{dl}<div class="total"><dt>Total</dt><dd>{e(cfg["total"])}</dd></div></dl>"""
+def resumen_pedido(raiz="../../"):
+    return f"""<div class="recibo">
+      <div class="item">
+        <img class="mini" src="{raiz}assets/torta.svg" alt="" width="52" height="52">
+        <div class="item-txt"><strong>{e(cfg['producto'])}</strong><span>{e(cfg['porciones'])} · {e(cfg['detalle'])}</span></div>
+        <span class="precio">{e(cfg['total'])}</span>
+      </div>
+      <div class="fila"><span>Entrega</span><span>{e(cfg['fecha'])}</span></div>
+      <div class="fila total"><span>Total</span><span>{e(cfg['total'])}</span></div>
+    </div>"""
 
 
 def iniciales():
@@ -70,9 +67,7 @@ def iniciales():
 
 def logo():
     letras = "".join(w[0] for w in cfg["negocio"].split()[:2]).upper()
-    return (f'<span class="logo" aria-hidden="true"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="27" fill="var(--vino)"/>'
-            f'<circle cx="28" cy="28" r="22" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1" stroke-dasharray="2 3"/>'
-            f'<text x="28" y="34" text-anchor="middle" font-family="Young Serif, Georgia, serif" font-size="18" fill="#fff">{e(letras)}</text></svg></span>')
+    return f'<span class="logo" aria-hidden="true">{e(letras)}</span>'
 
 
 # ---------- Pantallas 3 y 4: página de la clienta (una por participante) ----------
@@ -93,21 +88,21 @@ def pagina_cliente(p):
 <meta name="twitter:card" content="summary_large_image">"""
     cuerpo = f"""
 <main class="cliente">
-  <header class="negocio">
-    {logo()}
-    <div>
-      <p class="neg-nombre">{e(cfg['negocio'])}</p>
-      <p class="neg-rubro">{e(cfg['pastelera'])} · {e(cfg['rubro'])}</p>
+  <header class="perfil">
+    <div class="banda" aria-hidden="true"></div>
+    <div class="perfil-fila">
+      {logo()}
+      <div>
+        <p class="neg-nombre">{e(cfg['negocio'])}</p>
+        <p class="neg-rubro">{e(cfg['pastelera'])} · {e(cfg['rubro'])}</p>
+      </div>
     </div>
   </header>
 
   <section id="vista-pedido" class="hoja">
     <div class="pedido-cab">
-      <img class="torta" src="../../assets/torta.svg" alt="" width="96" height="80">
-      <div>
-        <p class="n-pedido">Pedido N° {e(cfg['pedido_n'])} · <span class="por-confirmar">Por confirmar</span></p>
-        <h1>Revisa tu pedido</h1>
-      </div>
+      <h1>Revisa tu pedido</h1>
+      <p class="n-pedido">Pedido #{e(cfg['pedido_n'])} <span class="chip-estado">Por confirmar</span></p>
     </div>
     {resumen_pedido()}
     <button id="btn-confirmar" class="btn-confirmar" type="button">Confirmar</button>
@@ -118,7 +113,7 @@ def pagina_cliente(p):
     <div class="check" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 25l7 7 14-15" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <h1>¡Pedido confirmado!</h1>
     <p class="sub">{e(cfg['pastelera'])} ya sabe que tu pedido está correcto.</p>
-    <p class="n-pedido centro">Pedido N° {e(cfg['pedido_n'])}</p>
+    <p class="n-pedido centro">Pedido #{e(cfg['pedido_n'])}</p>
     {resumen_pedido()}
     <p class="hora" id="hora-confirmado"></p>
     <div class="sigue">
@@ -147,13 +142,10 @@ def pagina_pastelera():
 
   <section class="ficha" aria-labelledby="t-ficha">
     <div class="pedido-cab">
-      <img class="torta" src="../assets/torta.svg" alt="" width="96" height="80">
-      <div>
-        <p class="eyebrow">Ficha del pedido · N° {e(cfg['pedido_n'])}</p>
-        <h1 id="t-ficha">Listo para enviar</h1>
-      </div>
+      <h1 id="t-ficha">Pedido #{e(cfg['pedido_n'])}</h1>
+      <p class="n-pedido">Listo para enviar <span class="chip-estado">Borrador</span></p>
     </div>
-    {resumen_pedido()}
+    {resumen_pedido("../")}
     <div class="para">
       <p class="etiqueta" id="t-part">Enviar a (participante de la prueba)</p>
       <div class="chips" role="group" aria-labelledby="t-part">{chips}</div>
@@ -168,7 +160,7 @@ def pagina_pastelera():
   </section>
 
   <section class="previa" id="previa" aria-labelledby="t-previa">
-    <p class="eyebrow" id="t-previa">Así le llega a la clienta</p>
+    <h2 class="sec-titulo" id="t-previa">Así le llega a la clienta</h2>
     <div class="wa">
       <div class="burbuja">
         <a class="tarjeta-link" id="previa-link" href="#" target="_blank" rel="noopener">
@@ -199,8 +191,8 @@ def pagina_pedidos():
   </nav>
   <header class="cab-tabla">
     <div>
-      <p class="eyebrow">{e(cfg['negocio'])}</p>
       <h1>Pedidos</h1>
+      <p class="n-pedido">{e(cfg['negocio'])}</p>
     </div>
     <button id="btn-actualizar" class="btn-sec chico" type="button">Actualizar</button>
   </header>
@@ -220,7 +212,7 @@ def pagina_pedidos():
 def pagina_portada():
     cuerpo = f"""
 <main class="portada">
-  <p class="eyebrow">MTN 422 · Prototipo del Board Decision Pack</p>
+  <p class="n-pedido">MTN 422 · Prototipo del Board Decision Pack</p>
   <h1>OrderFlow</h1>
   <p class="lead">La pastelera envía la ficha del pedido desde su WhatsApp y la clienta lo confirma con un toque, sin app ni cuenta.</p>
   <ol class="journey">
@@ -230,7 +222,7 @@ def pagina_portada():
     <li><a href="p/demo/index.html"><span>4</span><div><strong>¡Pedido confirmado!</strong><small>Clienta · momento de valor</small></div></a></li>
     <li><a href="pastelera/pedidos.html"><span>5</span><div><strong>Tabla de pedidos</strong><small>Pastelera · "Confirmado · hh:mm" y estado de pago</small></div></a></li>
   </ol>
-  <p class="eyebrow">Siguiente iteración · sin probar</p>
+  <h2 class="sec-titulo">Siguiente iteración (sin probar)</h2>
   <ol class="journey"><li><a href="v2/index.html"><span>v2</span><div><strong>Pedir un cambio</strong><small>Clienta · elige qué cambiar y le escribe a la pastelera</small></div></a></li></ol>
   <p class="ayuda">El link de demostración (<code>p/demo/</code>) no registra datos. Los links de la prueba son <code>p/1/</code> a <code>p/6/</code>, con <code>p/7/</code> y <code>p/8/</code> de reserva y <code>p/piloto/</code> para el ensayo.</p>
   <p class="ayuda">Datos de ejemplo: pastelera "{e(cfg['pastelera'])} · {e(cfg['negocio'])}". Fuera del prototipo: resumen diario, stock y planes de precio.</p>
@@ -246,30 +238,30 @@ def pagina_v2():
     cuerpo = f"""
 <main class="cliente">
   <p class="etiqueta-v2">Versión 2 · concepto sin probar</p>
-  <header class="negocio">
-    {logo()}
-    <div>
-      <p class="neg-nombre">{e(cfg['negocio'])}</p>
-      <p class="neg-rubro">{e(cfg['pastelera'])} · {e(cfg['rubro'])}</p>
+  <header class="perfil">
+    <div class="banda" aria-hidden="true"></div>
+    <div class="perfil-fila">
+      {logo()}
+      <div>
+        <p class="neg-nombre">{e(cfg['negocio'])}</p>
+        <p class="neg-rubro">{e(cfg['pastelera'])} · {e(cfg['rubro'])}</p>
+      </div>
     </div>
   </header>
 
   <section id="vista-pedido" class="hoja">
     <div class="pedido-cab">
-      <img class="torta" src="../assets/torta.svg" alt="" width="96" height="80">
-      <div>
-        <p class="n-pedido">Pedido N° {e(cfg['pedido_n'])} · <span class="por-confirmar">Por confirmar</span></p>
-        <h1>Revisa tu pedido</h1>
-      </div>
+      <h1>Revisa tu pedido</h1>
+      <p class="n-pedido">Pedido #{e(cfg['pedido_n'])} <span class="chip-estado">Por confirmar</span></p>
     </div>
-    {resumen_pedido()}
+    {resumen_pedido("../")}
     <button id="btn-confirmar" class="btn-confirmar" type="button">Confirmar</button>
     <button id="btn-cambio" class="btn-sec ancho" type="button">Pedir un cambio</button>
   </section>
 
   <form id="vista-cambio" class="hoja" hidden>
     <div>
-      <p class="n-pedido">Pedido N° {e(cfg['pedido_n'])}</p>
+      <p class="n-pedido">Pedido #{e(cfg['pedido_n'])}</p>
       <h1>¿Qué quieres cambiar?</h1>
     </div>
     <fieldset class="opciones"><legend class="etiqueta">Elige una o más opciones</legend>{opciones}</fieldset>
@@ -284,7 +276,7 @@ def pagina_v2():
     <div class="check" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 25l7 7 14-15" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <h1>¡Pedido confirmado!</h1>
     <p class="sub">{e(cfg['pastelera'])} ya sabe que tu pedido está correcto.</p>
-    {resumen_pedido()}
+    {resumen_pedido("../")}
   </section>
 
   <section id="vista-enviado" class="hoja confirmado" hidden>
