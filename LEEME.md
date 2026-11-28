@@ -50,7 +50,7 @@ Si cambias `config.json` o `plantillas/`, ejecuta `python3 construir.py` y sube 
 4. Si necesitas repetir una sesión con la misma persona, usa un link de reserva (`p/7/`, `p/8/`) para no mezclar datos.
 
 ## Cambiar nombres o el pedido
-Todo está en `config.json` (pastelera, negocio, producto, porciones, fecha, detalle, total). Si participa una pastelera real, pon su nombre y negocio, ejecuta `python3 construir.py` y sube los cambios de `docs/`. Esto también regenera la imagen de la tarjeta (`assets/og.png`, requiere Pillow).
+Todo está en `config.json` (pastelera, negocio, producto, porciones, fecha, detalle, total). Si participa una pastelera real, pon su nombre y negocio, ejecuta `python3 construir.py` y sube los cambios de `docs/`. La imagen de la tarjeta está en `plantillas/og.png` y tiene escrito "Dulce Taller"; si cambias el negocio, avísame para regenerarla.
 
 ## Fuera del prototipo
 Resumen diario (D), stock (E) y planes de precio. El precio se cobraría fuera de la interfaz, con un link de pago de Khipu al final del beta (nota de la lámina 8).

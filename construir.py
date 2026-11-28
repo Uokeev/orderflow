@@ -57,7 +57,7 @@ def resumen_pedido():
     filas = [
         ("Producto", cfg["producto"]),
         ("Porciones", cfg["porciones"]),
-        ("Fecha", cfg["fecha"]),
+        ("Entrega", cfg["fecha"]),
         ("Detalle", cfg["detalle"].capitalize()),
     ]
     dl = "".join(f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in filas)
@@ -66,6 +66,13 @@ def resumen_pedido():
 
 def iniciales():
     return e(cfg["pastelera"][:1].upper())
+
+
+def logo():
+    letras = "".join(w[0] for w in cfg["negocio"].split()[:2]).upper()
+    return (f'<span class="logo" aria-hidden="true"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="27" fill="var(--vino)"/>'
+            f'<circle cx="28" cy="28" r="22" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1" stroke-dasharray="2 3"/>'
+            f'<text x="28" y="34" text-anchor="middle" font-family="Young Serif, Georgia, serif" font-size="18" fill="#fff">{e(letras)}</text></svg></span>')
 
 
 # ---------- Pantallas 3 y 4: página de la clienta (una por participante) ----------
@@ -86,14 +93,22 @@ def pagina_cliente(p):
 <meta name="twitter:card" content="summary_large_image">"""
     cuerpo = f"""
 <main class="cliente">
+  <header class="negocio">
+    {logo()}
+    <div>
+      <p class="neg-nombre">{e(cfg['negocio'])}</p>
+      <p class="neg-rubro">{e(cfg['pastelera'])} · {e(cfg['rubro'])}</p>
+    </div>
+  </header>
+
   <section id="vista-pedido" class="hoja">
-    <header class="remitente">
-      <span class="avatar" aria-hidden="true">{iniciales()}</span>
+    <div class="pedido-cab">
+      <img class="torta" src="../../assets/torta.svg" alt="" width="96" height="80">
       <div>
-        <p class="quien">{e(cfg['pastelera'])} · {e(cfg['negocio'])}</p>
+        <p class="n-pedido">Pedido N° {e(cfg['pedido_n'])} · <span class="por-confirmar">Por confirmar</span></p>
         <h1>Revisa tu pedido</h1>
       </div>
-    </header>
+    </div>
     {resumen_pedido()}
     <button id="btn-confirmar" class="btn-confirmar" type="button">Confirmar</button>
     <p class="nota">¿Algo no calza? Responde el mensaje de {e(cfg['pastelera'])} en WhatsApp.</p>
@@ -103,11 +118,15 @@ def pagina_cliente(p):
     <div class="check" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 25l7 7 14-15" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <h1>¡Pedido confirmado!</h1>
     <p class="sub">{e(cfg['pastelera'])} ya sabe que tu pedido está correcto.</p>
+    <p class="n-pedido centro">Pedido N° {e(cfg['pedido_n'])}</p>
     {resumen_pedido()}
     <p class="hora" id="hora-confirmado"></p>
-    <p class="nota">Puedes cerrar esta página y volver a WhatsApp.</p>
+    <div class="sigue">
+      <p class="etiqueta">¿Qué sigue?</p>
+      <p>{e(cfg['pastelera'])} te escribirá por WhatsApp para coordinar la entrega. Si necesitas cambiar algo, respóndele ahí mismo.</p>
+    </div>
   </section>
-  <p class="pie">{e(cfg['negocio'])} usa OrderFlow para confirmar pedidos</p>
+  <p class="pie"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5 2v4c0 3.5-2.2 6.4-5 7.5C5.2 13.4 3 10.5 3 7V3z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.6 8l1.7 1.7L10.6 6.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> Pedidos de {e(cfg['negocio'])} con OrderFlow</p>
 </main>"""
     return pagina(titulo_og, cuerpo, "../../", "cliente", head, p)
 
@@ -127,8 +146,13 @@ def pagina_pastelera():
   </nav>
 
   <section class="ficha" aria-labelledby="t-ficha">
-    <p class="eyebrow">Ficha del pedido</p>
-    <h1 id="t-ficha">Pedido listo para enviar</h1>
+    <div class="pedido-cab">
+      <img class="torta" src="../assets/torta.svg" alt="" width="96" height="80">
+      <div>
+        <p class="eyebrow">Ficha del pedido · N° {e(cfg['pedido_n'])}</p>
+        <h1 id="t-ficha">Listo para enviar</h1>
+      </div>
+    </div>
     {resumen_pedido()}
     <div class="para">
       <p class="etiqueta" id="t-part">Enviar a (participante de la prueba)</p>
@@ -151,7 +175,7 @@ def pagina_pastelera():
           <img src="../assets/og.png" alt="">
           <span class="tl-texto">
             <strong>Confirmar pedido · {e(cfg['negocio'])}</strong>
-            <span>Revisa tu pedido y confírmalo.</span>
+            <span>{e(cfg['producto'])} para {e(cfg['porciones'].split()[0])} · {e(cfg['fecha'])} · {e(cfg['total'])}. Revisa tu pedido y confírmalo.</span>
             <small id="previa-dominio"></small>
           </span>
         </a>
@@ -232,7 +256,8 @@ def construir():
         d.mkdir(parents=True)
         (d / "index.html").write_text(pagina_cliente(p), encoding="utf-8")
     (SALIDA / ".nojekyll").write_text("", encoding="utf-8")
-    generar_og()
+    if not (ASSETS / "og.png").exists() or "--og" in sys.argv:
+        generar_og()  # imagen simple con Pillow; la incluida en plantillas/ se hizo a partir de torta.svg
     print(f"Listo: {SALIDA}  (base {BASE}, registro {'activado' if cfg['sheet_url'] else 'desactivado'})")
 
 

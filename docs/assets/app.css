@@ -51,14 +51,14 @@ code { font-size: .9em; background: var(--vino-claro); padding: .05em .35em; bor
 .ayuda { margin: 0; font-size: .875rem; color: var(--suave); }
 
 /* ---------- Clienta ---------- */
-.cliente { max-width: 440px; margin: 0 auto; padding-block: 16px 24px; display: grid; gap: 14px; }
-.hoja { background: var(--hoja); border-radius: 18px; padding: 20px; display: grid; gap: 16px; box-shadow: 0 1px 0 var(--linea), 0 8px 24px -16px rgba(80, 20, 45, .35); }
+.cliente { max-width: 440px; margin: 0 auto; padding-block: 12px 24px; display: grid; gap: 12px; }
+.hoja { background: var(--hoja); border-radius: 18px; padding: 18px; display: grid; gap: 14px; box-shadow: 0 1px 0 var(--linea), 0 8px 24px -16px rgba(80, 20, 45, .35); }
 .remitente { display: flex; gap: 12px; align-items: center; }
 .avatar { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--vino); color: #fff; display: grid; place-items: center; font: 1.4rem var(--display); }
 .quien { margin: 0; font-weight: 700; color: var(--vino); font-size: .95rem; }
-.cliente h1 { font-size: 1.6rem; }
+.cliente h1 { font-size: 1.5rem; }
 .resumen { margin: 0; display: grid; border: 1px solid var(--linea); border-radius: 12px; overflow: hidden; }
-.resumen > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--linea); }
+.resumen > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; border-top: 1px solid var(--linea); }
 .resumen > div:first-child { border-top: 0; }
 .resumen dt { color: var(--suave); }
 .resumen dd { margin: 0; font-weight: 500; text-align: right; }
@@ -148,3 +148,20 @@ code { font-size: .9em; background: var(--vino-claro); padding: .05em .35em; bor
 .journey span { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--vino-claro); color: var(--vino); display: grid; place-items: center; font-weight: 700; }
 .journey div { display: grid; min-width: 0; }
 .journey small { color: var(--suave); }
+
+/* ---------- Identidad del negocio (clienta) ---------- */
+.negocio { display: flex; align-items: center; gap: 12px; padding: 4px 4px 0; }
+.logo { flex: none; width: 44px; height: 44px; }
+.logo svg { display: block; width: 100%; height: 100%; }
+.neg-nombre { margin: 0; font: 1.25rem/1.15 var(--display); color: var(--tinta); }
+.neg-rubro { margin: 0; font-size: .82rem; color: var(--suave); }
+.pedido-cab { display: flex; align-items: center; gap: 12px; }
+.pedido-cab > div { min-width: 0; display: grid; gap: 2px; }
+.torta { flex: none; width: 76px; height: auto; background: var(--vino-claro); border-radius: 14px; padding: 6px 4px 2px; }
+.n-pedido { margin: 0; font-size: .82rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+.n-pedido.centro { margin-top: -8px; }
+.por-confirmar { color: var(--aviso); font-weight: 700; }
+.sigue { text-align: left; background: var(--fondo); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; }
+.sigue p { margin: 0; font-size: .92rem; }
+.pie { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.pie svg { width: 14px; height: 14px; flex: none; }
