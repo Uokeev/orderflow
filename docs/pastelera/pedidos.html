@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pedidos · Dulce Taller</title>
+<meta name="robots" content="noindex, nofollow">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Young+Serif&display=swap">
+<link rel="icon" href="../assets/icono.png">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-pagina="pedidos" data-p="">
+
+<main class="app ancho">
+  <nav class="barra">
+    <span class="marca">OrderFlow</span>
+    <a class="tab" href="index.html">Nuevo pedido</a>
+    <a class="tab activa" href="pedidos.html">Pedidos</a>
+  </nav>
+  <header class="cab-tabla">
+    <div>
+      <p class="eyebrow">Dulce Taller</p>
+      <h1>Pedidos</h1>
+    </div>
+    <button id="btn-actualizar" class="btn-sec chico" type="button">Actualizar</button>
+  </header>
+  <p class="ayuda" id="fuente-datos" role="status"></p>
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th>Clienta</th><th>Pedido</th><th>Estado</th><th>Tiempo</th><th>Pago</th></tr></thead>
+      <tbody id="filas"></tbody>
+    </table>
+  </div>
+  <p class="ayuda">Tiempo: segundos entre "Enviar al cliente" y el toque en Confirmar, según el registro.</p>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""Genera el sitio estático del prototipo OrderFlow a partir de config.json.
+
+Uso:  python3 construir.py            -> escribe la carpeta docs/ (la que publica GitHub Pages)
+      python3 construir.py --preview  -> igual, pero sin registro en Google Sheet
+
+Después de cambiar config.json (URL base, URL del Apps Script, nombres),
+vuelve a ejecutar este script y sube los cambios de docs/.
+"""
+import html
+import json
+import shutil
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent
+SALIDA = RAIZ / "docs"
+ASSETS = RAIZ / "plantillas"
+
+cfg = json.loads((RAIZ / "config.json").read_text(encoding="utf-8"))
+PREVIEW = "--preview" in sys.argv
+if PREVIEW:
+    cfg["sheet_url"] = ""
+BASE = cfg["base_url"].rstrip("/") + "/"
+e = lambda s: html.escape(str(s), quote=True)
+
+FUENTES = (
+    '<link rel="preconnect" href="https://fonts.googleapis.com">'
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Young+Serif&display=swap">'
+)
+
+
+def pagina(titulo, cuerpo, raiz, tipo, extra_head="", p=""):
+    return f"""<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{e(titulo)}</title>
+<meta name="robots" content="noindex, nofollow">
+{extra_head}
+{FUENTES}
+<link rel="icon" href="{raiz}assets/icono.png">
+<link rel="stylesheet" href="{raiz}assets/app.css">
+</head>
+<body data-pagina="{tipo}" data-p="{e(p)}">
+{cuerpo}
+<script src="{raiz}assets/config.js"></script>
+<script src="{raiz}assets/app.js"></script>
+</body>
+</html>
+"""
+
+
+def resumen_pedido():
+    filas = [
+        ("Producto", cfg["producto"]),
+        ("Porciones", cfg["porciones"]),
+        ("Fecha", cfg["fecha"]),
+        ("Detalle", cfg["detalle"].capitalize()),
+    ]
+    dl = "".join(f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in filas)
+    return f"""<dl class="resumen">{dl}<div class="total"><dt>Total</dt><dd>{e(cfg["total"])}</dd></div></dl>"""
+
+
+def iniciales():
+    return e(cfg["pastelera"][:1].upper())
+
+
+# ---------- Pantallas 3 y 4: página de la clienta (una por participante) ----------
+def pagina_cliente(p):
+    titulo_og = f"Confirmar pedido · {cfg['negocio']}"
+    desc_og = f"{cfg['producto']} para {cfg['porciones'].split()[0]} · {cfg['fecha']} · {cfg['total']}. Revisa tu pedido y confírmalo."
+    url = f"{BASE}p/{p}/"
+    head = f"""<meta name="description" content="{e(desc_og)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{e(cfg['negocio'])}">
+<meta property="og:title" content="{e(titulo_og)}">
+<meta property="og:description" content="{e(desc_og)}">
+<meta property="og:url" content="{e(url)}">
+<meta property="og:image" content="{e(BASE)}assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_CL">
+<meta name="twitter:card" content="summary_large_image">"""
+    cuerpo = f"""
+<main class="cliente">
+  <section id="vista-pedido" class="hoja">
+    <header class="remitente">
+      <span class="avatar" aria-hidden="true">{iniciales()}</span>
+      <div>
+        <p class="quien">{e(cfg['pastelera'])} · {e(cfg['negocio'])}</p>
+        <h1>Revisa tu pedido</h1>
+      </div>
+    </header>
+    {resumen_pedido()}
+    <button id="btn-confirmar" class="btn-confirmar" type="button">Confirmar</button>
+    <p class="nota">¿Algo no calza? Responde el mensaje de {e(cfg['pastelera'])} en WhatsApp.</p>
+  </section>
+
+  <section id="vista-confirmado" class="hoja confirmado" hidden>
+    <div class="check" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 25l7 7 14-15" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>¡Pedido confirmado!</h1>
+    <p class="sub">{e(cfg['pastelera'])} ya sabe que tu pedido está correcto.</p>
+    {resumen_pedido()}
+    <p class="hora" id="hora-confirmado"></p>
+    <p class="nota">Puedes cerrar esta página y volver a WhatsApp.</p>
+  </section>
+  <p class="pie">{e(cfg['negocio'])} usa OrderFlow para confirmar pedidos</p>
+</main>"""
+    return pagina(titulo_og, cuerpo, "../../", "cliente", head, p)
+
+
+# ---------- Pantalla 1 (y 2 como vista previa): Order Card de la pastelera ----------
+def pagina_pastelera():
+    chips = "".join(
+        f'<button type="button" class="chip" data-p="{e(p)}">{"P" + e(p) if p.isdigit() else e(p.capitalize())}</button>'
+        for p in cfg["participantes"]
+    )
+    cuerpo = f"""
+<main class="app">
+  <nav class="barra">
+    <span class="marca">OrderFlow</span>
+    <a class="tab activa" href="index.html">Nuevo pedido</a>
+    <a class="tab" href="pedidos.html">Pedidos</a>
+  </nav>
+
+  <section class="ficha" aria-labelledby="t-ficha">
+    <p class="eyebrow">Ficha del pedido</p>
+    <h1 id="t-ficha">Pedido listo para enviar</h1>
+    {resumen_pedido()}
+    <div class="para">
+      <p class="etiqueta" id="t-part">Enviar a (participante de la prueba)</p>
+      <div class="chips" role="group" aria-labelledby="t-part">{chips}</div>
+      <p class="ayuda" id="ayuda-p"></p>
+    </div>
+    <button id="btn-enviar" class="btn-principal" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-.9.2-3-.6-2.5-1-4.1-3.6-4.2-3.8-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>
+      Enviar al cliente
+    </button>
+    <button id="btn-copiar" class="btn-sec" type="button">Copiar mensaje</button>
+    <p class="ayuda" id="estado-envio" role="status"></p>
+  </section>
+
+  <section class="previa" id="previa" aria-labelledby="t-previa">
+    <p class="eyebrow" id="t-previa">Así le llega a la clienta</p>
+    <div class="wa">
+      <div class="burbuja">
+        <a class="tarjeta-link" id="previa-link" href="#" target="_blank" rel="noopener">
+          <img src="../assets/og.png" alt="">
+          <span class="tl-texto">
+            <strong>Confirmar pedido · {e(cfg['negocio'])}</strong>
+            <span>Revisa tu pedido y confírmalo.</span>
+            <small id="previa-dominio"></small>
+          </span>
+        </a>
+        <p id="previa-texto"></p>
+        <span class="hora-wa">11:02</span>
+      </div>
+    </div>
+  </section>
+</main>"""
+    return pagina(f"Nuevo pedido · {cfg['negocio']}", cuerpo, "../", "pastelera")
+
+
+# ---------- Pantalla 5: Orders Table ----------
+def pagina_pedidos():
+    cuerpo = f"""
+<main class="app ancho">
+  <nav class="barra">
+    <span class="marca">OrderFlow</span>
+    <a class="tab" href="index.html">Nuevo pedido</a>
+    <a class="tab activa" href="pedidos.html">Pedidos</a>
+  </nav>
+  <header class="cab-tabla">
+    <div>
+      <p class="eyebrow">{e(cfg['negocio'])}</p>
+      <h1>Pedidos</h1>
+    </div>
+    <button id="btn-actualizar" class="btn-sec chico" type="button">Actualizar</button>
+  </header>
+  <p class="ayuda" id="fuente-datos" role="status"></p>
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th>Clienta</th><th>Pedido</th><th>Estado</th><th>Tiempo</th><th>Pago</th></tr></thead>
+      <tbody id="filas"></tbody>
+    </table>
+  </div>
+  <p class="ayuda">Tiempo: segundos entre "Enviar al cliente" y el toque en Confirmar, según el registro.</p>
+</main>"""
+    return pagina(f"Pedidos · {cfg['negocio']}", cuerpo, "../", "pedidos")
+
+
+# ---------- Portada (para el equipo y la profesora) ----------
+def pagina_portada():
+    cuerpo = f"""
+<main class="portada">
+  <p class="eyebrow">MTN 422 · Prototipo del Board Decision Pack</p>
+  <h1>OrderFlow</h1>
+  <p class="lead">La pastelera envía la ficha del pedido desde su WhatsApp y la clienta lo confirma con un toque, sin app ni cuenta.</p>
+  <ol class="journey">
+    <li><a href="pastelera/index.html"><span>1</span><div><strong>Ficha del pedido</strong><small>Pastelera · botón "Enviar al cliente"</small></div></a></li>
+    <li><a href="pastelera/index.html#previa"><span>2</span><div><strong>Mensaje en WhatsApp</strong><small>Clienta · saludo, pedido y link con vista previa</small></div></a></li>
+    <li><a href="p/demo/index.html"><span>3</span><div><strong>Página del pedido</strong><small>Clienta · "Confirmar" visible sin scroll</small></div></a></li>
+    <li><a href="p/demo/index.html"><span>4</span><div><strong>¡Pedido confirmado!</strong><small>Clienta · momento de valor</small></div></a></li>
+    <li><a href="pastelera/pedidos.html"><span>5</span><div><strong>Tabla de pedidos</strong><small>Pastelera · "Confirmado · hh:mm" y estado de pago</small></div></a></li>
+  </ol>
+  <p class="ayuda">El link de demostración (<code>p/demo/</code>) no registra datos. Los links de la prueba son <code>p/1/</code> a <code>p/6/</code>, con <code>p/7/</code> y <code>p/8/</code> de reserva y <code>p/piloto/</code> para el ensayo.</p>
+  <p class="ayuda">Datos de ejemplo: pastelera "{e(cfg['pastelera'])} · {e(cfg['negocio'])}". Fuera del prototipo: resumen diario, stock y planes de precio.</p>
+</main>"""
+    return pagina("OrderFlow · Prototipo", cuerpo, "", "portada")
+
+
+def construir():
+    if SALIDA.exists():
+        shutil.rmtree(SALIDA)
+    (SALIDA / "assets").mkdir(parents=True)
+    for f in ASSETS.iterdir():
+        shutil.copy(f, SALIDA / "assets" / f.name)
+    publico = {k: cfg[k] for k in ("base_url", "sheet_url", "pastelera", "negocio",
+                                   "producto", "porciones", "fecha", "detalle", "total", "participantes")}
+    publico["base_url"] = BASE
+    (SALIDA / "assets" / "config.js").write_text(
+        "window.ORDERFLOW = " + json.dumps(publico, ensure_ascii=False, indent=2) + ";\n", encoding="utf-8")
+    (SALIDA / "index.html").write_text(pagina_portada(), encoding="utf-8")
+    (SALIDA / "pastelera").mkdir()
+    (SALIDA / "pastelera" / "index.html").write_text(pagina_pastelera(), encoding="utf-8")
+    (SALIDA / "pastelera" / "pedidos.html").write_text(pagina_pedidos(), encoding="utf-8")
+    for p in cfg["participantes"]:
+        d = SALIDA / "p" / p
+        d.mkdir(parents=True)
+        (d / "index.html").write_text(pagina_cliente(p), encoding="utf-8")
+    (SALIDA / ".nojekyll").write_text("", encoding="utf-8")
+    generar_og()
+    print(f"Listo: {SALIDA}  (base {BASE}, registro {'activado' if cfg['sheet_url'] else 'desactivado'})")
+
+
+def generar_og():
+    """Imagen 1200x630 de la tarjeta de vista previa. Requiere Pillow; si no está, se usa la incluida."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return
+
+    def fuente(tam, negrita=False):
+        for ruta in (
+            "/usr/share/fonts/opentype/inter/Inter-Bold.otf" if negrita else "/usr/share/fonts/opentype/inter/Inter-Medium.otf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if negrita else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/Library/Fonts/Arial.ttf", "C:/Windows/Fonts/arial.ttf",
+        ):
+            try:
+                return ImageFont.truetype(ruta, tam)
+            except OSError:
+                continue
+        return ImageFont.load_default()
+
+    W, H = 1200, 630
+    im = Image.new("RGB", (W, H), (248, 241, 244))
+    d = ImageDraw.Draw(im)
+    vino, tinta, suave = (128, 36, 74), (43, 27, 35), (115, 92, 103)
+    # torta simple
+    cx, base = 930, 470
+    d.rounded_rectangle((cx - 170, base - 150, cx + 170, base), 28, fill=(92, 52, 40))
+    d.rounded_rectangle((cx - 170, base - 150, cx + 170, base - 100), 28, fill=(245, 214, 226))
+    for i in range(7):
+        x = cx - 150 + i * 50
+        d.ellipse((x - 18, base - 120, x + 18, base - 80), fill=(245, 214, 226))
+    d.rounded_rectangle((cx - 210, base, cx + 210, base + 26), 13, fill=(222, 204, 212))
+    d.rounded_rectangle((cx - 8, base - 230, cx + 8, base - 150), 6, fill=(240, 190, 90))
+    d.ellipse((cx - 16, base - 270, cx + 16, base - 225), fill=(250, 160, 60))
+    # textos
+    d.text((80, 120), cfg["negocio"], font=fuente(44, True), fill=vino)
+    d.text((80, 200), "Confirmar", font=fuente(96, True), fill=tinta)
+    d.text((80, 305), "pedido", font=fuente(96, True), fill=tinta)
+    d.text((80, 440), f"{cfg['producto']} · {cfg['fecha']}", font=fuente(34), fill=suave)
+    d.rounded_rectangle((80, 500, 420, 570), 35, fill=vino)
+    d.text((250, 535), "Confirmar", font=fuente(34, True), fill=(255, 255, 255), anchor="mm")
+    im.save(SALIDA / "assets" / "og.png", optimize=True)
+    ic = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    di = ImageDraw.Draw(ic)
+    di.rounded_rectangle((0, 0, 63, 63), 16, fill=vino)
+    di.text((32, 33), cfg["negocio"][:1].upper(), font=fuente(40, True), fill=(255, 255, 255), anchor="mm")
+    ic.save(SALIDA / "assets" / "icono.png")
+
+
+if __name__ == "__main__":
+    construir()

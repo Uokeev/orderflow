@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nuevo pedido · Dulce Taller</title>
+<meta name="robots" content="noindex, nofollow">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Young+Serif&display=swap">
+<link rel="icon" href="../assets/icono.png">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-pagina="pastelera" data-p="">
+
+<main class="app">
+  <nav class="barra">
+    <span class="marca">OrderFlow</span>
+    <a class="tab activa" href="index.html">Nuevo pedido</a>
+    <a class="tab" href="pedidos.html">Pedidos</a>
+  </nav>
+
+  <section class="ficha" aria-labelledby="t-ficha">
+    <p class="eyebrow">Ficha del pedido</p>
+    <h1 id="t-ficha">Pedido listo para enviar</h1>
+    <dl class="resumen"><div><dt>Producto</dt><dd>Torta de chocolate</dd></div><div><dt>Porciones</dt><dd>12 personas</dd></div><div><dt>Fecha</dt><dd>sábado 11:00</dd></div><div><dt>Detalle</dt><dd>Con nombre</dd></div><div class="total"><dt>Total</dt><dd>$38.000</dd></div></dl>
+    <div class="para">
+      <p class="etiqueta" id="t-part">Enviar a (participante de la prueba)</p>
+      <div class="chips" role="group" aria-labelledby="t-part"><button type="button" class="chip" data-p="1">P1</button><button type="button" class="chip" data-p="2">P2</button><button type="button" class="chip" data-p="3">P3</button><button type="button" class="chip" data-p="4">P4</button><button type="button" class="chip" data-p="5">P5</button><button type="button" class="chip" data-p="6">P6</button><button type="button" class="chip" data-p="7">P7</button><button type="button" class="chip" data-p="8">P8</button><button type="button" class="chip" data-p="piloto">Piloto</button><button type="button" class="chip" data-p="demo">Demo</button></div>
+      <p class="ayuda" id="ayuda-p"></p>
+    </div>
+    <button id="btn-enviar" class="btn-principal" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-.9.2-3-.6-2.5-1-4.1-3.6-4.2-3.8-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>
+      Enviar al cliente
+    </button>
+    <button id="btn-copiar" class="btn-sec" type="button">Copiar mensaje</button>
+    <p class="ayuda" id="estado-envio" role="status"></p>
+  </section>
+
+  <section class="previa" id="previa" aria-labelledby="t-previa">
+    <p class="eyebrow" id="t-previa">Así le llega a la clienta</p>
+    <div class="wa">
+      <div class="burbuja">
+        <a class="tarjeta-link" id="previa-link" href="#" target="_blank" rel="noopener">
+          <img src="../assets/og.png" alt="">
+          <span class="tl-texto">
+            <strong>Confirmar pedido · Dulce Taller</strong>
+            <span>Revisa tu pedido y confírmalo.</span>
+            <small id="previa-dominio"></small>
+          </span>
+        </a>
+        <p id="previa-texto"></p>
+        <span class="hora-wa">11:02</span>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

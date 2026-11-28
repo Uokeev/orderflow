@@ -1,0 +1,59 @@
+# OrderFlow · prototipo para la prueba de confirmación
+
+Sitio estático (sin login, pensado para celular) con las 5 pantallas del journey crítico:
+
+| # | Pantalla | Archivo | Quién la ve |
+|---|---|---|---|
+| 1 | Ficha del pedido con botón **"Enviar al cliente"** | `pastelera/index.html` | Pastelera |
+| 2 | Mensaje de WhatsApp (saludo + pedido + link con vista previa + "¿Algo no calza?…") | Lo arma el botón de la pantalla 1 | Clienta |
+| 3 | Página del pedido con **"Confirmar"** grande visible sin scroll | `p/1/` … `p/8/`, `p/piloto/`, `p/demo/` | Clienta |
+| 4 | **¡Pedido confirmado!** | Misma página, después de tocar Confirmar | Clienta |
+| 5 | Tabla de pedidos: **"Confirmado · hh:mm"**, **"Cliente dice que pagó (no verificado)"** + **"Marcar como verificado"** | `pastelera/pedidos.html` | Pastelera |
+
+Links por participante: `p/1/` a `p/6/` para las 6 sesiones, `p/7/` y `p/8/` de reserva, `p/piloto/` para el ensayo.
+`p/demo/` no registra nada: es el link para la profesora y para mostrar el prototipo.
+
+## Qué queda registrado (Google Sheet)
+
+Cada evento llega a la hoja `Eventos` con la hora del servidor de Google:
+
+- `envio`: la pastelera tocó "Enviar al cliente" para ese participante (empieza el cronómetro).
+- `abrio`: la clienta abrió su link.
+- `confirmo`: la clienta tocó Confirmar (incluye milisegundos desde que abrió la página).
+
+El menú **OrderFlow > Armar resumen** crea la hoja `Resumen` con una fila por participante: segundos entre el envío y Confirmar, y si fue dentro de 2 minutos. La tabla de pedidos (pantalla 5) muestra lo mismo en vivo.
+No se guarda ningún nombre ni número de teléfono, solo el número de participante, la hora, el tamaño de pantalla y el navegador.
+
+## Puesta en marcha (unos 15 minutos)
+
+### 1. Publicación (GitHub Pages)
+El sitio generado está en `docs/` y GitHub Pages lo publica desde la rama `main`, carpeta `/docs`, en `https://uokeev.github.io/orderflow/`.
+Si cambias `config.json` o `plantillas/`, ejecuta `python3 construir.py` y sube los cambios de `docs/`.
+
+### 2. Conectar el Google Sheet
+1. Crea una hoja de cálculo nueva en Google Drive ("OrderFlow · registro prueba").
+2. Extensiones > Apps Script. Borra lo que haya y pega `apps-script/Code.gs`. Guarda.
+3. Implementar > Nueva implementación > tipo **Aplicación web**. Ejecutar como: **Yo**. Quién tiene acceso: **Cualquier usuario**. Autoriza los permisos.
+4. Copia la URL que termina en `/exec` y pégala en `config.json` como `sheet_url`.
+5. Ejecuta `python3 construir.py` y sube el cambio (solo cambia `docs/assets/config.js`). También puedes pasarme la URL y lo hago yo.
+6. Prueba: abre `.../p/piloto/`, toca Confirmar y revisa que aparezcan filas en la hoja `Eventos`.
+
+### 3. Probar la vista previa en WhatsApp (antes de la primera sesión)
+1. Abre `.../pastelera/` en el celular que va a enviar, elige **Piloto** y toca **Enviar al cliente**.
+2. Envíalo a un número de prueba. Revisa que aparezca la tarjeta "Confirmar pedido · Dulce Taller" con la imagen.
+3. Si la tarjeta no aparece, espera unos segundos con el mensaje escrito antes de enviarlo (WhatsApp la arma mientras escribes). Si sigue sin aparecer, anótalo: es el riesgo 3 de HW12.
+
+## Durante cada sesión
+1. En `pastelera/` elige el participante (P1…P6) y toca **Enviar al cliente**. Se abre WhatsApp con el mensaje listo; elige el chat de la participante y envía. Si se envía desde otro teléfono, usa **Copiar mensaje**.
+2. Desde ese momento no ayudes. El registro guarda el envío y el Confirmar.
+3. Si una participante abre el link en otro celular o lo abre dos veces, igual queda solo su primer Confirmar en el resumen.
+4. Si necesitas repetir una sesión con la misma persona, usa un link de reserva (`p/7/`, `p/8/`) para no mezclar datos.
+
+## Cambiar nombres o el pedido
+Todo está en `config.json` (pastelera, negocio, producto, porciones, fecha, detalle, total). Si participa una pastelera real, pon su nombre y negocio, ejecuta `python3 construir.py` y sube los cambios de `docs/`. Esto también regenera la imagen de la tarjeta (`assets/og.png`, requiere Pillow).
+
+## Fuera del prototipo
+Resumen diario (D), stock (E) y planes de precio. El precio se cobraría fuera de la interfaz, con un link de pago de Khipu al final del beta (nota de la lámina 8).
+
+## Capturas
+`capturas/` tiene las 5 pantallas tomadas en un celular simulado de 360 × 740 px. El botón Confirmar termina a 409 px de alto, es decir, visible sin scroll incluso en pantallas chicas. Para el apéndice conviene reemplazar la pantalla 2 por una captura real de WhatsApp.

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Confirmar pedido · Dulce Taller</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Torta de chocolate para 12 · sábado 11:00 · $38.000. Revisa tu pedido y confírmalo.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dulce Taller">
+<meta property="og:title" content="Confirmar pedido · Dulce Taller">
+<meta property="og:description" content="Torta de chocolate para 12 · sábado 11:00 · $38.000. Revisa tu pedido y confírmalo.">
+<meta property="og:url" content="https://uokeev.github.io/orderflow/p/piloto/">
+<meta property="og:image" content="https://uokeev.github.io/orderflow/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_CL">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Young+Serif&display=swap">
+<link rel="icon" href="../../assets/icono.png">
+<link rel="stylesheet" href="../../assets/app.css">
+</head>
+<body data-pagina="cliente" data-p="piloto">
+
+<main class="cliente">
+  <section id="vista-pedido" class="hoja">
+    <header class="remitente">
+      <span class="avatar" aria-hidden="true">C</span>
+      <div>
+        <p class="quien">Carla · Dulce Taller</p>
+        <h1>Revisa tu pedido</h1>
+      </div>
+    </header>
+    <dl class="resumen"><div><dt>Producto</dt><dd>Torta de chocolate</dd></div><div><dt>Porciones</dt><dd>12 personas</dd></div><div><dt>Fecha</dt><dd>sábado 11:00</dd></div><div><dt>Detalle</dt><dd>Con nombre</dd></div><div class="total"><dt>Total</dt><dd>$38.000</dd></div></dl>
+    <button id="btn-confirmar" class="btn-confirmar" type="button">Confirmar</button>
+    <p class="nota">¿Algo no calza? Responde el mensaje de Carla en WhatsApp.</p>
+  </section>
+
+  <section id="vista-confirmado" class="hoja confirmado" hidden>
+    <div class="check" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 25l7 7 14-15" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>¡Pedido confirmado!</h1>
+    <p class="sub">Carla ya sabe que tu pedido está correcto.</p>
+    <dl class="resumen"><div><dt>Producto</dt><dd>Torta de chocolate</dd></div><div><dt>Porciones</dt><dd>12 personas</dd></div><div><dt>Fecha</dt><dd>sábado 11:00</dd></div><div><dt>Detalle</dt><dd>Con nombre</dd></div><div class="total"><dt>Total</dt><dd>$38.000</dd></div></dl>
+    <p class="hora" id="hora-confirmado"></p>
+    <p class="nota">Puedes cerrar esta página y volver a WhatsApp.</p>
+  </section>
+  <p class="pie">Dulce Taller usa OrderFlow para confirmar pedidos</p>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>
