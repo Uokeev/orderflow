@@ -165,3 +165,17 @@ code { font-size: .9em; background: var(--vino-claro); padding: .05em .35em; bor
 .sigue p { margin: 0; font-size: .92rem; }
 .pie { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .pie svg { width: 14px; height: 14px; flex: none; }
+
+/* ---------- Versión 2: pedir un cambio ---------- */
+.etiqueta-v2 { justify-self: center; margin: 0; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--aviso); background: var(--aviso-claro); padding: 3px 10px; border-radius: 999px; }
+.btn-sec.ancho { width: 100%; min-height: 50px; font-weight: 700; }
+.opciones { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+.opciones legend { margin-bottom: 8px; padding: 0; }
+.opcion { display: flex; align-items: center; gap: 10px; border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+.opcion input { width: 20px; height: 20px; accent-color: var(--vino); }
+.opcion:has(input:checked) { border-color: var(--vino); background: var(--vino-claro); }
+.campo-texto { display: grid; gap: 6px; }
+.campo-texto textarea { font: inherit; color: var(--tinta); background: var(--hoja); border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; resize: vertical; }
+.error { margin: 0; color: var(--aviso); font-weight: 500; font-size: .9rem; }
+.check.aviso { background: var(--aviso-claro); color: var(--aviso); }
+#vista-cambio > div { display: grid; gap: 2px; }

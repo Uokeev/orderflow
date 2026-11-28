@@ -230,10 +230,73 @@ def pagina_portada():
     <li><a href="p/demo/index.html"><span>4</span><div><strong>¡Pedido confirmado!</strong><small>Clienta · momento de valor</small></div></a></li>
     <li><a href="pastelera/pedidos.html"><span>5</span><div><strong>Tabla de pedidos</strong><small>Pastelera · "Confirmado · hh:mm" y estado de pago</small></div></a></li>
   </ol>
+  <p class="eyebrow">Siguiente iteración · sin probar</p>
+  <ol class="journey"><li><a href="v2/index.html"><span>v2</span><div><strong>Pedir un cambio</strong><small>Clienta · elige qué cambiar y le escribe a la pastelera</small></div></a></li></ol>
   <p class="ayuda">El link de demostración (<code>p/demo/</code>) no registra datos. Los links de la prueba son <code>p/1/</code> a <code>p/6/</code>, con <code>p/7/</code> y <code>p/8/</code> de reserva y <code>p/piloto/</code> para el ensayo.</p>
   <p class="ayuda">Datos de ejemplo: pastelera "{e(cfg['pastelera'])} · {e(cfg['negocio'])}". Fuera del prototipo: resumen diario, stock y planes de precio.</p>
 </main>"""
     return pagina("OrderFlow · Prototipo", cuerpo, "", "portada")
+
+
+# ---------- Versión 2 (concepto, NO probado): pedir un cambio ----------
+def pagina_v2():
+    opciones = "".join(
+        f'<label class="opcion"><input type="checkbox" name="campo" value="{e(v)}"><span>{e(v)}</span></label>'
+        for v in ("Fecha u hora", "Sabor", "Tamaño o porciones", "Detalle o decoración", "Otro"))
+    cuerpo = f"""
+<main class="cliente">
+  <p class="etiqueta-v2">Versión 2 · concepto sin probar</p>
+  <header class="negocio">
+    {logo()}
+    <div>
+      <p class="neg-nombre">{e(cfg['negocio'])}</p>
+      <p class="neg-rubro">{e(cfg['pastelera'])} · {e(cfg['rubro'])}</p>
+    </div>
+  </header>
+
+  <section id="vista-pedido" class="hoja">
+    <div class="pedido-cab">
+      <img class="torta" src="../assets/torta.svg" alt="" width="96" height="80">
+      <div>
+        <p class="n-pedido">Pedido N° {e(cfg['pedido_n'])} · <span class="por-confirmar">Por confirmar</span></p>
+        <h1>Revisa tu pedido</h1>
+      </div>
+    </div>
+    {resumen_pedido()}
+    <button id="btn-confirmar" class="btn-confirmar" type="button">Confirmar</button>
+    <button id="btn-cambio" class="btn-sec ancho" type="button">Pedir un cambio</button>
+  </section>
+
+  <form id="vista-cambio" class="hoja" hidden>
+    <div>
+      <p class="n-pedido">Pedido N° {e(cfg['pedido_n'])}</p>
+      <h1>¿Qué quieres cambiar?</h1>
+    </div>
+    <fieldset class="opciones"><legend class="etiqueta">Elige una o más opciones</legend>{opciones}</fieldset>
+    <label class="campo-texto" for="nota-cambio"><span class="etiqueta">Cuéntale a {e(cfg['pastelera'])} el cambio</span>
+      <textarea id="nota-cambio" rows="3" placeholder="Ej.: ¿se puede para el domingo a las 12:00?"></textarea></label>
+    <p class="error" id="error-cambio" role="alert" hidden>Elige qué quieres cambiar o escribe una nota.</p>
+    <button class="btn-confirmar" type="submit">Enviar cambio a {e(cfg['pastelera'])}</button>
+    <button id="btn-volver" class="btn-sec ancho" type="button">Volver al pedido</button>
+  </form>
+
+  <section id="vista-confirmado" class="hoja confirmado" hidden>
+    <div class="check" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 25l7 7 14-15" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>¡Pedido confirmado!</h1>
+    <p class="sub">{e(cfg['pastelera'])} ya sabe que tu pedido está correcto.</p>
+    {resumen_pedido()}
+  </section>
+
+  <section id="vista-enviado" class="hoja confirmado" hidden>
+    <div class="check aviso" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M10 24l28-12-8 26-6-10z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg></div>
+    <h1>Cambio enviado</h1>
+    <p class="sub">{e(cfg['pastelera'])} revisará tu cambio y te enviará el pedido actualizado para confirmarlo.</p>
+    <div class="sigue"><p class="etiqueta">Lo que pediste</p><p id="resumen-cambio"></p></div>
+    <p class="nota">Tu pedido queda pendiente hasta que confirmes la versión nueva.</p>
+  </section>
+  <p class="pie">Pedidos de {e(cfg['negocio'])} con OrderFlow</p>
+</main>"""
+    return pagina(f"Pedir un cambio · {cfg['negocio']}", cuerpo, "../", "v2")
 
 
 def construir():
@@ -255,6 +318,8 @@ def construir():
         d = SALIDA / "p" / p
         d.mkdir(parents=True)
         (d / "index.html").write_text(pagina_cliente(p), encoding="utf-8")
+    (SALIDA / "v2").mkdir()
+    (SALIDA / "v2" / "index.html").write_text(pagina_v2(), encoding="utf-8")
     (SALIDA / ".nojekyll").write_text("", encoding="utf-8")
     if not (ASSETS / "og.png").exists() or "--og" in sys.argv:
         generar_og()  # imagen simple con Pillow; la incluida en plantillas/ se hizo a partir de torta.svg

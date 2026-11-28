@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pedir un cambio · Dulce Taller</title>
+<meta name="robots" content="noindex, nofollow">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Young+Serif&display=swap">
+<link rel="icon" href="../assets/icono.png">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body data-pagina="v2" data-p="">
+
+<main class="cliente">
+  <p class="etiqueta-v2">Versión 2 · concepto sin probar</p>
+  <header class="negocio">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="27" fill="var(--vino)"/><circle cx="28" cy="28" r="22" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1" stroke-dasharray="2 3"/><text x="28" y="34" text-anchor="middle" font-family="Young Serif, Georgia, serif" font-size="18" fill="#fff">DT</text></svg></span>
+    <div>
+      <p class="neg-nombre">Dulce Taller</p>
+      <p class="neg-rubro">Carla · Pastelería casera · Concepción</p>
+    </div>
+  </header>
+
+  <section id="vista-pedido" class="hoja">
+    <div class="pedido-cab">
+      <img class="torta" src="../assets/torta.svg" alt="" width="96" height="80">
+      <div>
+        <p class="n-pedido">Pedido N° 0148 · <span class="por-confirmar">Por confirmar</span></p>
+        <h1>Revisa tu pedido</h1>
+      </div>
+    </div>
+    <dl class="resumen"><div><dt>Producto</dt><dd>Torta de chocolate</dd></div><div><dt>Porciones</dt><dd>12 personas</dd></div><div><dt>Entrega</dt><dd>sábado 11:00</dd></div><div><dt>Detalle</dt><dd>Con nombre</dd></div><div class="total"><dt>Total</dt><dd>$38.000</dd></div></dl>
+    <button id="btn-confirmar" class="btn-confirmar" type="button">Confirmar</button>
+    <button id="btn-cambio" class="btn-sec ancho" type="button">Pedir un cambio</button>
+  </section>
+
+  <form id="vista-cambio" class="hoja" hidden>
+    <div>
+      <p class="n-pedido">Pedido N° 0148</p>
+      <h1>¿Qué quieres cambiar?</h1>
+    </div>
+    <fieldset class="opciones"><legend class="etiqueta">Elige una o más opciones</legend><label class="opcion"><input type="checkbox" name="campo" value="Fecha u hora"><span>Fecha u hora</span></label><label class="opcion"><input type="checkbox" name="campo" value="Sabor"><span>Sabor</span></label><label class="opcion"><input type="checkbox" name="campo" value="Tamaño o porciones"><span>Tamaño o porciones</span></label><label class="opcion"><input type="checkbox" name="campo" value="Detalle o decoración"><span>Detalle o decoración</span></label><label class="opcion"><input type="checkbox" name="campo" value="Otro"><span>Otro</span></label></fieldset>
+    <label class="campo-texto" for="nota-cambio"><span class="etiqueta">Cuéntale a Carla el cambio</span>
+      <textarea id="nota-cambio" rows="3" placeholder="Ej.: ¿se puede para el domingo a las 12:00?"></textarea></label>
+    <p class="error" id="error-cambio" role="alert" hidden>Elige qué quieres cambiar o escribe una nota.</p>
+    <button class="btn-confirmar" type="submit">Enviar cambio a Carla</button>
+    <button id="btn-volver" class="btn-sec ancho" type="button">Volver al pedido</button>
+  </form>
+
+  <section id="vista-confirmado" class="hoja confirmado" hidden>
+    <div class="check" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 25l7 7 14-15" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>¡Pedido confirmado!</h1>
+    <p class="sub">Carla ya sabe que tu pedido está correcto.</p>
+    <dl class="resumen"><div><dt>Producto</dt><dd>Torta de chocolate</dd></div><div><dt>Porciones</dt><dd>12 personas</dd></div><div><dt>Entrega</dt><dd>sábado 11:00</dd></div><div><dt>Detalle</dt><dd>Con nombre</dd></div><div class="total"><dt>Total</dt><dd>$38.000</dd></div></dl>
+  </section>
+
+  <section id="vista-enviado" class="hoja confirmado" hidden>
+    <div class="check aviso" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M10 24l28-12-8 26-6-10z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg></div>
+    <h1>Cambio enviado</h1>
+    <p class="sub">Carla revisará tu cambio y te enviará el pedido actualizado para confirmarlo.</p>
+    <div class="sigue"><p class="etiqueta">Lo que pediste</p><p id="resumen-cambio"></p></div>
+    <p class="nota">Tu pedido queda pendiente hasta que confirmes la versión nueva.</p>
+  </section>
+  <p class="pie">Pedidos de Dulce Taller con OrderFlow</p>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

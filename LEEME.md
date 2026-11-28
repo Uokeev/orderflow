@@ -57,3 +57,7 @@ Resumen diario (D), stock (E) y planes de precio. El precio se cobraría fuera d
 
 ## Capturas
 `capturas/` tiene las 5 pantallas tomadas en un celular simulado de 360 × 740 px. El botón Confirmar termina a 409 px de alto, es decir, visible sin scroll incluso en pantallas chicas. Para el apéndice conviene reemplazar la pantalla 2 por una captura real de WhatsApp.
+
+## Versión 2 (concepto, sin probar): pedir un cambio
+`v2/` muestra la siguiente iteración: además de Confirmar, la clienta puede tocar "Pedir un cambio", elegir qué cambiar (fecha u hora, sabor, tamaño, detalle, otro), escribirle una nota a la pastelera y ver "Cambio enviado". No registra datos y lleva la etiqueta "Versión 2 · concepto sin probar". En la lámina 8 va en "cambios posteriores / qué queda sin probar". No se usa en las sesiones: las participantes solo reciben links `p/1/`…`p/6/`.
+Capturas: `capturas/6-v2-pedido.png`, `7-v2-pedir-cambio.png`, `8-v2-cambio-enviado.png`.

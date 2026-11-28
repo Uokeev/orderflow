@@ -174,3 +174,23 @@
     setInterval(cargar, 20000);
   }
 })();
+
+/* ---------- Versión 2 (concepto sin probar): pedir un cambio. No registra datos. ---------- */
+(function () {
+  if (document.body.dataset.pagina !== "v2") return;
+  var $ = function (id) { return document.getElementById(id); };
+  var vistas = ["vista-pedido", "vista-cambio", "vista-confirmado", "vista-enviado"];
+  function ver(id) { vistas.forEach(function (v) { $(v).hidden = v !== id; }); window.scrollTo(0, 0); }
+  $("btn-confirmar").addEventListener("click", function () { ver("vista-confirmado"); });
+  $("btn-cambio").addEventListener("click", function () { ver("vista-cambio"); });
+  $("btn-volver").addEventListener("click", function () { ver("vista-pedido"); });
+  $("vista-cambio").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var campos = Array.prototype.map.call(document.querySelectorAll('input[name="campo"]:checked'), function (i) { return i.value; });
+    var nota = $("nota-cambio").value.trim();
+    if (!campos.length && !nota) { $("error-cambio").hidden = false; return; }
+    $("error-cambio").hidden = true;
+    $("resumen-cambio").textContent = (campos.length ? campos.join(", ") : "Cambio") + (nota ? ": " + nota : "");
+    ver("vista-enviado");
+  });
+})();
