@@ -26,9 +26,28 @@
   }
 
   function mensaje(p) {
-    return "Hola, soy " + C.pastelera + " de " + C.negocio + ". Te dejo tu pedido para revisarlo:\n" +
-      C.producto + " para " + C.porciones.split(" ")[0] + " · " + C.fecha + " · " + C.detalle + " · " + C.total + "\n\n" +
+    // Formato de WhatsApp: *negrita*. Mismo contenido que el "after" de HW12, ordenado en líneas.
+    var det = C.detalle.charAt(0).toUpperCase() + C.detalle.slice(1);
+    return "Hola, soy " + C.pastelera + " de *" + C.negocio + "*. Te dejo tu pedido para revisarlo:\n\n" +
+      "*Pedido #" + C.pedido_n + "*\n" +
+      "• " + C.producto + " para " + C.porciones.split(" ")[0] + "\n" +
+      "• Entrega: " + C.fecha + "\n" +
+      "• " + det + "\n" +
+      "*Total: " + C.total + "*\n\n" +
       linkCliente(p) + "\n\n¿Algo no calza? Respóndeme aquí.";
+  }
+
+  // Muestra el texto como lo ve WhatsApp: *texto* en negrita y el link subrayado.
+  function pintarWa(el, txt) {
+    el.textContent = "";
+    txt.split(/(\*[^*\n]+\*|https?:\/\/\S+)/).forEach(function (t) {
+      if (!t) return;
+      var n;
+      if (/^\*[^*]+\*$/.test(t)) { n = document.createElement("strong"); n.textContent = t.slice(1, -1); }
+      else if (/^https?:/.test(t)) { n = document.createElement("span"); n.className = "wa-link"; n.textContent = t; }
+      else n = document.createTextNode(t);
+      el.appendChild(n);
+    });
   }
 
   /* ---------- Pantallas 3 y 4: clienta ---------- */
@@ -71,7 +90,7 @@
       var url = linkCliente(elegido);
       ayuda.textContent = elegido === "demo" ? "Demo: este link no registra datos." :
         "Link de " + etiqueta(elegido) + ": " + url;
-      document.getElementById("previa-texto").textContent = mensaje(elegido);
+      pintarWa(document.getElementById("previa-texto"), mensaje(elegido));
       document.getElementById("previa-link").href = "../p/demo/index.html";
       document.getElementById("previa-dominio").textContent = url.replace(/^https?:\/\//, "").split("/")[0];
     }

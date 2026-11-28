@@ -297,7 +297,7 @@ def construir():
     (SALIDA / "assets").mkdir(parents=True)
     for f in ASSETS.iterdir():
         shutil.copy(f, SALIDA / "assets" / f.name)
-    publico = {k: cfg[k] for k in ("base_url", "sheet_url", "pastelera", "negocio",
+    publico = {k: cfg[k] for k in ("base_url", "sheet_url", "pastelera", "negocio", "rubro", "pedido_n",
                                    "producto", "porciones", "fecha", "detalle", "total", "participantes")}
     publico["base_url"] = BASE
     (SALIDA / "assets" / "config.js").write_text(
