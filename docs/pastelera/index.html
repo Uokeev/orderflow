@@ -28,30 +28,33 @@
       <div class="item">
         <img class="mini" src="../assets/torta.svg" alt="" width="52" height="52">
         <div class="item-txt"><strong data-campo="producto">Torta de chocolate</strong><span data-campo="sub">12 personas · con nombre</span></div>
-        <span class="precio" data-campo="total">$38.000</span>
+        <span class="precio" data-campo="base">$30.000</span>
       </div>
+      <div class="fila"><span data-campo="diseno">Diseño simple</span><span data-campo="extra">$8.000</span></div>
       <div class="fila"><span>Entrega</span><span data-campo="fecha">sábado 11:00</span></div>
       <div class="fila total"><span>Total</span><span data-campo="total">$38.000</span></div>
+      <p class="iva">IVA incluido (19%): <span data-campo="iva">$6.067</span></p>
     </div>
     <button id="btn-editar" class="btn-sec" type="button">Editar pedido</button>
     <form id="form-pedido" class="form-pedido" hidden>
       <label for="f-clienta">Clienta <small>(solo lo ves tú; no se envía ni se guarda en el registro)</small>
         <input id="f-clienta" type="text" maxlength="30" placeholder="Ej.: nombre o apodo"></label>
-      <label for="f-producto">Producto
-        <input id="f-producto" type="text" maxlength="40" required></label>
+      <label for="f-producto">Torta
+        <select id="f-producto"></select></label>
       <div class="dos">
         <label for="f-porciones">Personas
-          <input id="f-porciones" type="number" min="1" max="200" inputmode="numeric" required></label>
-        <label for="f-total">Total ($)
-          <input id="f-total" type="number" min="0" step="500" inputmode="numeric" required></label>
+          <input id="f-porciones" type="number" min="4" max="200" inputmode="numeric" required></label>
+        <label for="f-fecha">Entrega
+          <input id="f-fecha" type="text" maxlength="30" placeholder="Ej.: sábado 11:00" required></label>
       </div>
-      <label for="f-fecha">Entrega
-        <input id="f-fecha" type="text" maxlength="30" placeholder="Ej.: sábado 11:00" required></label>
+      <label for="f-diseno">Diseño
+        <select id="f-diseno"></select></label>
       <label for="f-detalle">Detalle
         <input id="f-detalle" type="text" maxlength="50" placeholder="Ej.: con nombre, sin nueces"></label>
+      <p class="calculo" id="calculo" aria-live="polite"></p>
       <div class="dos">
         <button class="btn-principal chico" type="submit">Guardar</button>
-        <button id="btn-restablecer" class="btn-sec" type="button">Pedido de la prueba</button>
+        <button id="btn-restablecer" class="btn-sec" type="button">Restablecer</button>
       </div>
     </form>
     <div class="para">

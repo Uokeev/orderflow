@@ -28,47 +28,59 @@
   /* ----- Pedido: el de la prueba (config.json) o el que la pastelera edite para cada participante ----- */
   function clp(n) { return "$" + Math.round(n).toLocaleString("es-CL"); }
   function numero(txt) { return parseInt(String(txt).replace(/\D/g, ""), 10) || 0; }
-  function pedidoBase(p) {
-    return { producto: C.producto, personas: numero(C.porciones), fecha: C.fecha, detalle: C.detalle,
-      total: numero(C.total), n: C.pedido_n, clienta: "" };
+  function buscar(lista, id) { for (var i = 0; i < lista.length; i++) if (lista[i].id === id) return lista[i]; return lista[0]; }
+  // Agrega al pedido los nombres y montos que salen del catálogo (precios con IVA incluido).
+  function calcular(o) {
+    var prod = buscar(C.catalogo, o.pid), dis = buscar(C.disenos, o.diseno);
+    o.pid = prod.id; o.diseno = dis.id;
+    o.producto = prod.nombre; o.disenoNombre = dis.nombre;
+    o.base = prod.por_persona * o.personas; o.extra = dis.extra;
+    o.total = o.base + o.extra;
+    o.iva = o.total - Math.round(o.total / (1 + C.iva));
+    return o;
+  }
+  function pedidoBase() {
+    return calcular({ pid: C.producto_id, personas: numero(C.porciones), diseno: C.diseno, fecha: C.fecha,
+      detalle: C.detalle, n: C.pedido_n, clienta: "" });
   }
   function nPara(p) {
     var i = VALIDOS.indexOf(p);
     return i < 0 ? C.pedido_n : String(numero(C.pedido_n) + i).padStart(C.pedido_n.length, "0");
   }
   function pedidoDe(p) {
-    var base = pedidoBase(p), guardado = null;
+    var base = pedidoBase(), guardado = null;
     try { guardado = JSON.parse(leer("of_pedido_" + p) || "null"); } catch (e) { guardado = null; }
     if (!guardado) return base;
-    for (var k in base) if (guardado[k] !== undefined && guardado[k] !== "") base[k] = guardado[k];
-    return base;
+    ["pid", "personas", "diseno", "fecha", "detalle", "n", "clienta"].forEach(function (k) {
+      if (guardado[k] !== undefined) base[k] = guardado[k];
+    });
+    return calcular(base);
   }
   function esBase(o) {
     var b = pedidoBase();
-    return o.producto === b.producto && +o.personas === b.personas && o.fecha === b.fecha &&
-      o.detalle === b.detalle && +o.total === b.total && o.n === b.n;
+    return o.pid === b.pid && +o.personas === b.personas && o.diseno === b.diseno && o.fecha === b.fecha &&
+      o.detalle === b.detalle && o.n === b.n;
   }
   function capital(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
   // El pedido viaja en el link (sin nombre de la clienta). Si es el de la prueba, el link queda limpio.
   function codificar(o) {
     var limpio = function (t) { return String(t).replace(/\|/g, "/"); };
-    var txt = [o.producto, +o.personas, o.fecha, o.detalle, +o.total, o.n].map(limpio).join("|");
-    var bin = unescape(encodeURIComponent(txt));
-    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    var txt = [o.pid, +o.personas, o.diseno, o.fecha, o.detalle, o.n].map(limpio).join("|");
+    return btoa(unescape(encodeURIComponent(txt))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
   function decodificar(txt) {
     try {
-      var b = txt.replace(/-/g, "+").replace(/_/g, "/");
-      var a = decodeURIComponent(escape(atob(b))).split("|");
+      var a = decodeURIComponent(escape(atob(txt.replace(/-/g, "+").replace(/_/g, "/")))).split("|");
       if (a.length < 6) return null;
-      return { producto: String(a[0]).slice(0, 40), personas: numero(a[1]), fecha: String(a[2]).slice(0, 30),
-        detalle: String(a[3]).slice(0, 50), total: numero(a[4]), n: String(a[5]).slice(0, 8) };
+      return calcular({ pid: a[0], personas: Math.min(200, Math.max(1, numero(a[1]))), diseno: a[2],
+        fecha: a[3].slice(0, 30), detalle: a[4].slice(0, 50), n: a[5].slice(0, 8) });
     } catch (e) { return null; }
   }
   function linkPedido(p, o) { return linkCliente(p) + (esBase(o) ? "" : "?o=" + codificar(o)); }
   function pintarPedido(o) {
-    var sub = o.personas + " personas" + (o.detalle ? " · " + o.detalle : "");
-    var vals = { producto: o.producto, sub: sub, total: clp(o.total), fecha: o.fecha, n: o.n };
+    var vals = { producto: o.producto, sub: o.personas + " personas" + (o.detalle ? " · " + o.detalle : ""),
+      base: clp(o.base), diseno: o.disenoNombre.split(" (")[0], extra: o.extra ? clp(o.extra) : "Sin costo",
+      total: clp(o.total), iva: clp(o.iva), fecha: o.fecha, n: o.n };
     document.querySelectorAll("[data-campo]").forEach(function (el) {
       var v = vals[el.dataset.campo]; if (v !== undefined) el.textContent = v;
     });
@@ -82,7 +94,7 @@
       "• " + o.producto + " para " + o.personas + "\n" +
       "• Entrega: " + o.fecha + "\n" +
       (o.detalle ? "• " + capital(o.detalle) + "\n" : "") +
-      "*Total: " + clp(o.total) + "*\n\n" +
+      "*Total: " + clp(o.total) + "* (IVA incluido)\n\n" +
       linkPedido(p, o) + "\n\n¿Algo no calza? Respóndeme aquí.";
   }
 
@@ -140,10 +152,24 @@
     var btnEditar = document.getElementById("btn-editar");
     var f = function (id) { return document.getElementById("f-" + id); };
 
-    function llenarForm(o) {
-      f("clienta").value = o.clienta || ""; f("producto").value = o.producto; f("porciones").value = o.personas;
-      f("total").value = o.total; f("fecha").value = o.fecha; f("detalle").value = o.detalle;
+    C.catalogo.forEach(function (x) { f("producto").add(new Option(x.nombre + " (" + clp(x.por_persona) + "/persona)", x.id)); });
+    C.disenos.forEach(function (x) { f("diseno").add(new Option(x.nombre.split(" (")[0] + (x.extra ? " (+" + clp(x.extra) + ")" : ""), x.id)); });
+    function leerForm() {
+      return calcular({ clienta: f("clienta").value.trim(), pid: f("producto").value,
+        personas: Math.min(200, Math.max(1, numero(f("porciones").value) || numero(C.porciones))),
+        diseno: f("diseno").value, fecha: f("fecha").value.trim() || C.fecha, detalle: f("detalle").value.trim(), n: C.pedido_n });
     }
+    function mostrarCalculo() {
+      var o = leerForm();
+      document.getElementById("calculo").textContent = o.personas + " × " + clp(buscar(C.catalogo, o.pid).por_persona) +
+        " = " + clp(o.base) + (o.extra ? " + diseño " + clp(o.extra) : "") + " → Total " + clp(o.total) + " (IVA " + clp(o.iva) + ")";
+    }
+    function llenarForm(o) {
+      f("clienta").value = o.clienta || ""; f("producto").value = o.pid; f("porciones").value = o.personas;
+      f("diseno").value = o.diseno; f("fecha").value = o.fecha; f("detalle").value = o.detalle;
+      mostrarCalculo();
+    }
+    ["producto", "porciones", "diseno"].forEach(function (id) { f(id).addEventListener("input", mostrarCalculo); f(id).addEventListener("change", mostrarCalculo); });
     function pintar() {
       var o = pedidoDe(elegido);
       chips.forEach(function (c) {
@@ -170,13 +196,9 @@
     });
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
-      var o = {
-        clienta: f("clienta").value.trim(), producto: f("producto").value.trim() || C.producto,
-        personas: numero(f("porciones").value) || numero(C.porciones), total: numero(f("total").value),
-        fecha: f("fecha").value.trim() || C.fecha, detalle: f("detalle").value.trim(), n: C.pedido_n
-      };
+      var o = leerForm();
       var b = pedidoBase();
-      var cambia = o.producto !== b.producto || o.personas !== b.personas || o.total !== b.total || o.fecha !== b.fecha || o.detalle !== b.detalle;
+      var cambia = o.pid !== b.pid || o.personas !== b.personas || o.diseno !== b.diseno || o.fecha !== b.fecha || o.detalle !== b.detalle;
       if (cambia) o.n = nPara(elegido);
       guardar("of_pedido_" + elegido, JSON.stringify(o));
       form.hidden = true; btnEditar.textContent = "Editar pedido";
@@ -248,7 +270,7 @@
         if (ped.clienta) { var sm = document.createElement("small"); sm.className = "sub-p"; sm.textContent = " " + etiqueta(p) + " · #" + ped.n; td1.appendChild(sm); }
         var td2 = document.createElement("td");
         td2.innerHTML = '<span class="pedido-linea"><span></span><small></small></span>';
-        td2.querySelector("span span").textContent = ped.producto + " · " + ped.personas + " personas";
+        td2.querySelector("span span").textContent = ped.producto + " · " + ped.personas + " personas · " + ped.disenoNombre.split(" (")[0];
         td2.querySelector("small").textContent = ped.fecha + (ped.detalle ? " · " + ped.detalle : "") + " · " + clp(ped.total);
         var td3 = document.createElement("td"); var pill = document.createElement("span");
         if (conf) { pill.className = "pill ok"; pill.textContent = "Confirmado · " + horaCorta(conf); }

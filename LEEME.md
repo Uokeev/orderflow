@@ -63,11 +63,16 @@ Resumen diario (D), stock (E) y planes de precio. El precio se cobraría fuera d
 Capturas: `capturas/6-v2-pedido.png`, `7-v2-pedir-cambio.png`, `8-v2-cambio-enviado.png`.
 
 ## Editar el pedido antes de enviarlo
-En `pastelera/`, elige el participante y toca **Editar pedido**. Puedes cambiar el producto, las personas, la entrega, el detalle y el total, y guardar un nombre para la clienta.
+En `pastelera/`, elige el participante y toca **Editar pedido**. Eliges la torta del catálogo, las personas, el diseño, la entrega y el detalle, y puedes guardar un nombre para la clienta. El total se calcula solo: personas × precio por persona + recargo por diseño, con IVA incluido (19%) y desglosado.
 - El pedido editado viaja dentro del link (`p/3/?o=…`). La página de la clienta, el mensaje de WhatsApp y la tabla de pedidos muestran esos datos. Cada pedido editado recibe su propio número (#0148 + posición del participante).
 - El **nombre de la clienta** solo se guarda en el navegador de quien envía. Sirve para que la tabla y los botones muestren un nombre en vez de P1, P2… No va en el link ni en el Google Sheet. En el video usa un nombre ficticio o la inicial, nunca el nombre real de la participante.
-- **Pedido de la prueba** vuelve al escenario fijo de HW12 (torta de chocolate para 12, sábado 11:00, con nombre, $38.000). Con ese pedido el link queda limpio, sin `?o=`.
+- **Restablecer** vuelve al escenario fijo de HW12 (torta de chocolate para 12, sábado 11:00, con nombre, $38.000). Con ese pedido el link queda limpio, sin `?o=`.
 - El registro sigue siendo por número de participante. El evento `envio` lleva además `pedidoEditado: si/no`, aunque la hoja actual no guarda esa columna.
 - La tarjeta de vista previa ahora es genérica ("Carla te envió tu pedido…"), para que no contradiga un pedido editado.
 
 **Ojo con la prueba:** la regla keep/revise/stop se fijó para el pedido de la prueba. Si en alguna sesión usas un pedido editado, anótalo en la tabla de resultados.
+
+## Precios (catálogo)
+Los precios están en `config.json` (`catalogo`, `disenos`, `iva`) e incluyen IVA. El pedido de la prueba sale del catálogo: torta de chocolate a $2.500 por persona × 12 = $30.000, más diseño simple (nombre o mensaje) $8.000, total $38.000 (IVA $6.067). `construir.py` revisa que el catálogo siga dando los $38.000 del escenario de HW12.
+La página de la clienta muestra el mismo desglose que la pastelera: torta, diseño, entrega, total e IVA incluido.
+Los precios son de ejemplo, inventados para el prototipo. No son datos de mercado ni evidencia de precio.

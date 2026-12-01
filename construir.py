@@ -49,15 +49,36 @@ def pagina(titulo, cuerpo, raiz, tipo, extra_head="", p=""):
 """
 
 
+def clp(n):
+    return "$" + f"{round(n):,}".replace(",", ".")
+
+
+def precio_base():
+    """Desglose del pedido de la prueba a partir del catálogo; debe dar el total fijado en HW12."""
+    prod = next(x for x in cfg["catalogo"] if x["id"] == cfg["producto_id"])
+    dis = next(x for x in cfg["disenos"] if x["id"] == cfg["diseno"])
+    personas = int("".join(ch for ch in cfg["porciones"] if ch.isdigit()))
+    base = prod["por_persona"] * personas
+    total = base + dis["extra"]
+    esperado = int("".join(ch for ch in cfg["total"] if ch.isdigit()))
+    assert total == esperado, f"El catálogo da {total} y el escenario de prueba dice {esperado}"
+    iva = total - round(total / (1 + cfg["iva"]))
+    return dict(producto=prod["nombre"], personas=personas, base=base, diseno=dis["nombre"], extra=dis["extra"], total=total, iva=iva)
+
+
 def resumen_pedido(raiz="../../"):
+    d = precio_base()
+    pct = round(cfg["iva"] * 100)
     return f"""<div class="recibo">
       <div class="item">
         <img class="mini" src="{raiz}assets/torta.svg" alt="" width="52" height="52">
-        <div class="item-txt"><strong data-campo="producto">{e(cfg['producto'])}</strong><span data-campo="sub">{e(cfg['porciones'])} · {e(cfg['detalle'])}</span></div>
-        <span class="precio" data-campo="total">{e(cfg['total'])}</span>
+        <div class="item-txt"><strong data-campo="producto">{e(d['producto'])}</strong><span data-campo="sub">{d['personas']} personas · {e(cfg['detalle'])}</span></div>
+        <span class="precio" data-campo="base">{clp(d['base'])}</span>
       </div>
+      <div class="fila"><span data-campo="diseno">{e(d['diseno'].split(' (')[0])}</span><span data-campo="extra">{clp(d['extra'])}</span></div>
       <div class="fila"><span>Entrega</span><span data-campo="fecha">{e(cfg['fecha'])}</span></div>
-      <div class="fila total"><span>Total</span><span data-campo="total">{e(cfg['total'])}</span></div>
+      <div class="fila total"><span>Total</span><span data-campo="total">{clp(d['total'])}</span></div>
+      <p class="iva">IVA incluido ({pct}%): <span data-campo="iva">{clp(d['iva'])}</span></p>
     </div>"""
 
 
@@ -150,21 +171,22 @@ def pagina_pastelera():
     <form id="form-pedido" class="form-pedido" hidden>
       <label for="f-clienta">Clienta <small>(solo lo ves tú; no se envía ni se guarda en el registro)</small>
         <input id="f-clienta" type="text" maxlength="30" placeholder="Ej.: nombre o apodo"></label>
-      <label for="f-producto">Producto
-        <input id="f-producto" type="text" maxlength="40" required></label>
+      <label for="f-producto">Torta
+        <select id="f-producto"></select></label>
       <div class="dos">
         <label for="f-porciones">Personas
-          <input id="f-porciones" type="number" min="1" max="200" inputmode="numeric" required></label>
-        <label for="f-total">Total ($)
-          <input id="f-total" type="number" min="0" step="500" inputmode="numeric" required></label>
+          <input id="f-porciones" type="number" min="4" max="200" inputmode="numeric" required></label>
+        <label for="f-fecha">Entrega
+          <input id="f-fecha" type="text" maxlength="30" placeholder="Ej.: sábado 11:00" required></label>
       </div>
-      <label for="f-fecha">Entrega
-        <input id="f-fecha" type="text" maxlength="30" placeholder="Ej.: sábado 11:00" required></label>
+      <label for="f-diseno">Diseño
+        <select id="f-diseno"></select></label>
       <label for="f-detalle">Detalle
         <input id="f-detalle" type="text" maxlength="50" placeholder="Ej.: con nombre, sin nueces"></label>
+      <p class="calculo" id="calculo" aria-live="polite"></p>
       <div class="dos">
         <button class="btn-principal chico" type="submit">Guardar</button>
-        <button id="btn-restablecer" class="btn-sec" type="button">Pedido de la prueba</button>
+        <button id="btn-restablecer" class="btn-sec" type="button">Restablecer</button>
       </div>
     </form>
     <div class="para">
@@ -318,7 +340,7 @@ def construir():
     (SALIDA / "assets").mkdir(parents=True)
     for f in ASSETS.iterdir():
         shutil.copy(f, SALIDA / "assets" / f.name)
-    publico = {k: cfg[k] for k in ("base_url", "sheet_url", "pastelera", "negocio", "rubro", "pedido_n",
+    publico = {k: cfg[k] for k in ("base_url", "sheet_url", "pastelera", "negocio", "rubro", "pedido_n", "producto_id", "diseno", "iva", "catalogo", "disenos",
                                    "producto", "porciones", "fecha", "detalle", "total", "participantes")}
     publico["base_url"] = BASE
     (SALIDA / "assets" / "config.js").write_text(
