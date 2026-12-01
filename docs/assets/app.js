@@ -95,7 +95,7 @@
       "• Entrega: " + o.fecha + "\n" +
       (o.detalle ? "• " + capital(o.detalle) + "\n" : "") +
       "*Total: " + clp(o.total) + "* (IVA incluido)\n\n" +
-      linkPedido(p, o) + "\n\n¿Algo no calza? Respóndeme aquí.";
+      "Ingresa a este link para aceptar el pedido:\n" + linkPedido(p, o) + "\n\n¿Algo no calza? Respóndeme aquí.";
   }
 
   // Muestra el texto como lo ve WhatsApp: *texto* en negrita y el link subrayado.
