@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Confirmar pedido · Dulce Taller</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Torta de chocolate para 12 · sábado 11:00 · $38.000. Revisa tu pedido y confírmalo.">
+<meta name="description" content="Carla te envió tu pedido. Revísalo y confírmalo con un toque.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dulce Taller">
 <meta property="og:title" content="Confirmar pedido · Dulce Taller">
-<meta property="og:description" content="Torta de chocolate para 12 · sábado 11:00 · $38.000. Revisa tu pedido y confírmalo.">
+<meta property="og:description" content="Carla te envió tu pedido. Revísalo y confírmalo con un toque.">
 <meta property="og:url" content="https://uokeev.github.io/orderflow/p/6/">
 <meta property="og:image" content="https://uokeev.github.io/orderflow/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -37,16 +37,16 @@
   <section id="vista-pedido" class="hoja">
     <div class="pedido-cab">
       <h1>Revisa tu pedido</h1>
-      <p class="n-pedido">Pedido #0148 <span class="chip-estado">Por confirmar</span></p>
+      <p class="n-pedido"><span>Pedido #<span data-campo="n">0148</span></span> <span class="chip-estado">Por confirmar</span></p>
     </div>
     <div class="recibo">
       <div class="item">
         <img class="mini" src="../../assets/torta.svg" alt="" width="52" height="52">
-        <div class="item-txt"><strong>Torta de chocolate</strong><span>12 personas · con nombre</span></div>
-        <span class="precio">$38.000</span>
+        <div class="item-txt"><strong data-campo="producto">Torta de chocolate</strong><span data-campo="sub">12 personas · con nombre</span></div>
+        <span class="precio" data-campo="total">$38.000</span>
       </div>
-      <div class="fila"><span>Entrega</span><span>sábado 11:00</span></div>
-      <div class="fila total"><span>Total</span><span>$38.000</span></div>
+      <div class="fila"><span>Entrega</span><span data-campo="fecha">sábado 11:00</span></div>
+      <div class="fila total"><span>Total</span><span data-campo="total">$38.000</span></div>
     </div>
     <button id="btn-confirmar" class="btn-confirmar" type="button">Confirmar</button>
     <p class="nota">¿Algo no calza? Responde el mensaje de Carla en WhatsApp.</p>
@@ -56,15 +56,15 @@
     <div class="check" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 25l7 7 14-15" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <h1>¡Pedido confirmado!</h1>
     <p class="sub">Carla ya sabe que tu pedido está correcto.</p>
-    <p class="n-pedido centro">Pedido #0148</p>
+    <p class="n-pedido centro"><span>Pedido #<span data-campo="n">0148</span></span></p>
     <div class="recibo">
       <div class="item">
         <img class="mini" src="../../assets/torta.svg" alt="" width="52" height="52">
-        <div class="item-txt"><strong>Torta de chocolate</strong><span>12 personas · con nombre</span></div>
-        <span class="precio">$38.000</span>
+        <div class="item-txt"><strong data-campo="producto">Torta de chocolate</strong><span data-campo="sub">12 personas · con nombre</span></div>
+        <span class="precio" data-campo="total">$38.000</span>
       </div>
-      <div class="fila"><span>Entrega</span><span>sábado 11:00</span></div>
-      <div class="fila total"><span>Total</span><span>$38.000</span></div>
+      <div class="fila"><span>Entrega</span><span data-campo="fecha">sábado 11:00</span></div>
+      <div class="fila total"><span>Total</span><span data-campo="total">$38.000</span></div>
     </div>
     <p class="hora" id="hora-confirmado"></p>
     <div class="sigue">

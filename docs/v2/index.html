@@ -28,16 +28,16 @@
   <section id="vista-pedido" class="hoja">
     <div class="pedido-cab">
       <h1>Revisa tu pedido</h1>
-      <p class="n-pedido">Pedido #0148 <span class="chip-estado">Por confirmar</span></p>
+      <p class="n-pedido"><span>Pedido #<span data-campo="n">0148</span></span> <span class="chip-estado">Por confirmar</span></p>
     </div>
     <div class="recibo">
       <div class="item">
         <img class="mini" src="../assets/torta.svg" alt="" width="52" height="52">
-        <div class="item-txt"><strong>Torta de chocolate</strong><span>12 personas · con nombre</span></div>
-        <span class="precio">$38.000</span>
+        <div class="item-txt"><strong data-campo="producto">Torta de chocolate</strong><span data-campo="sub">12 personas · con nombre</span></div>
+        <span class="precio" data-campo="total">$38.000</span>
       </div>
-      <div class="fila"><span>Entrega</span><span>sábado 11:00</span></div>
-      <div class="fila total"><span>Total</span><span>$38.000</span></div>
+      <div class="fila"><span>Entrega</span><span data-campo="fecha">sábado 11:00</span></div>
+      <div class="fila total"><span>Total</span><span data-campo="total">$38.000</span></div>
     </div>
     <button id="btn-confirmar" class="btn-confirmar" type="button">Confirmar</button>
     <button id="btn-cambio" class="btn-sec ancho" type="button">Pedir un cambio</button>
@@ -45,7 +45,7 @@
 
   <form id="vista-cambio" class="hoja" hidden>
     <div>
-      <p class="n-pedido">Pedido #0148</p>
+      <p class="n-pedido">Pedido #<span data-campo="n">0148</span></p>
       <h1>¿Qué quieres cambiar?</h1>
     </div>
     <fieldset class="opciones"><legend class="etiqueta">Elige una o más opciones</legend><label class="opcion"><input type="checkbox" name="campo" value="Fecha u hora"><span>Fecha u hora</span></label><label class="opcion"><input type="checkbox" name="campo" value="Sabor"><span>Sabor</span></label><label class="opcion"><input type="checkbox" name="campo" value="Tamaño o porciones"><span>Tamaño o porciones</span></label><label class="opcion"><input type="checkbox" name="campo" value="Detalle o decoración"><span>Detalle o decoración</span></label><label class="opcion"><input type="checkbox" name="campo" value="Otro"><span>Otro</span></label></fieldset>
@@ -63,11 +63,11 @@
     <div class="recibo">
       <div class="item">
         <img class="mini" src="../assets/torta.svg" alt="" width="52" height="52">
-        <div class="item-txt"><strong>Torta de chocolate</strong><span>12 personas · con nombre</span></div>
-        <span class="precio">$38.000</span>
+        <div class="item-txt"><strong data-campo="producto">Torta de chocolate</strong><span data-campo="sub">12 personas · con nombre</span></div>
+        <span class="precio" data-campo="total">$38.000</span>
       </div>
-      <div class="fila"><span>Entrega</span><span>sábado 11:00</span></div>
-      <div class="fila total"><span>Total</span><span>$38.000</span></div>
+      <div class="fila"><span>Entrega</span><span data-campo="fecha">sábado 11:00</span></div>
+      <div class="fila total"><span>Total</span><span data-campo="total">$38.000</span></div>
     </div>
   </section>
 

@@ -61,3 +61,13 @@ Resumen diario (D), stock (E) y planes de precio. El precio se cobraría fuera d
 ## Versión 2 (concepto, sin probar): pedir un cambio
 `v2/` muestra la siguiente iteración: además de Confirmar, la clienta puede tocar "Pedir un cambio", elegir qué cambiar (fecha u hora, sabor, tamaño, detalle, otro), escribirle una nota a la pastelera y ver "Cambio enviado". No registra datos y lleva la etiqueta "Versión 2 · concepto sin probar". En la lámina 8 va en "cambios posteriores / qué queda sin probar". No se usa en las sesiones: las participantes solo reciben links `p/1/`…`p/6/`.
 Capturas: `capturas/6-v2-pedido.png`, `7-v2-pedir-cambio.png`, `8-v2-cambio-enviado.png`.
+
+## Editar el pedido antes de enviarlo
+En `pastelera/`, elige el participante y toca **Editar pedido**. Puedes cambiar el producto, las personas, la entrega, el detalle y el total, y guardar un nombre para la clienta.
+- El pedido editado viaja dentro del link (`p/3/?o=…`). La página de la clienta, el mensaje de WhatsApp y la tabla de pedidos muestran esos datos. Cada pedido editado recibe su propio número (#0148 + posición del participante).
+- El **nombre de la clienta** solo se guarda en el navegador de quien envía. Sirve para que la tabla y los botones muestren un nombre en vez de P1, P2… No va en el link ni en el Google Sheet. En el video usa un nombre ficticio o la inicial, nunca el nombre real de la participante.
+- **Pedido de la prueba** vuelve al escenario fijo de HW12 (torta de chocolate para 12, sábado 11:00, con nombre, $38.000). Con ese pedido el link queda limpio, sin `?o=`.
+- El registro sigue siendo por número de participante. El evento `envio` lleva además `pedidoEditado: si/no`, aunque la hoja actual no guarda esa columna.
+- La tarjeta de vista previa ahora es genérica ("Carla te envió tu pedido…"), para que no contradiga un pedido editado.
+
+**Ojo con la prueba:** la regla keep/revise/stop se fijó para el pedido de la prueba. Si en alguna sesión usas un pedido editado, anótalo en la tabla de resultados.

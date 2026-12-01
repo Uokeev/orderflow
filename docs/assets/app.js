@@ -25,16 +25,65 @@
     } catch (e) { /* el registro nunca bloquea la tarea */ }
   }
 
-  function mensaje(p) {
+  /* ----- Pedido: el de la prueba (config.json) o el que la pastelera edite para cada participante ----- */
+  function clp(n) { return "$" + Math.round(n).toLocaleString("es-CL"); }
+  function numero(txt) { return parseInt(String(txt).replace(/\D/g, ""), 10) || 0; }
+  function pedidoBase(p) {
+    return { producto: C.producto, personas: numero(C.porciones), fecha: C.fecha, detalle: C.detalle,
+      total: numero(C.total), n: C.pedido_n, clienta: "" };
+  }
+  function nPara(p) {
+    var i = VALIDOS.indexOf(p);
+    return i < 0 ? C.pedido_n : String(numero(C.pedido_n) + i).padStart(C.pedido_n.length, "0");
+  }
+  function pedidoDe(p) {
+    var base = pedidoBase(p), guardado = null;
+    try { guardado = JSON.parse(leer("of_pedido_" + p) || "null"); } catch (e) { guardado = null; }
+    if (!guardado) return base;
+    for (var k in base) if (guardado[k] !== undefined && guardado[k] !== "") base[k] = guardado[k];
+    return base;
+  }
+  function esBase(o) {
+    var b = pedidoBase();
+    return o.producto === b.producto && +o.personas === b.personas && o.fecha === b.fecha &&
+      o.detalle === b.detalle && +o.total === b.total && o.n === b.n;
+  }
+  function capital(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
+  // El pedido viaja en el link (sin nombre de la clienta). Si es el de la prueba, el link queda limpio.
+  function codificar(o) {
+    var limpio = function (t) { return String(t).replace(/\|/g, "/"); };
+    var txt = [o.producto, +o.personas, o.fecha, o.detalle, +o.total, o.n].map(limpio).join("|");
+    var bin = unescape(encodeURIComponent(txt));
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function decodificar(txt) {
+    try {
+      var b = txt.replace(/-/g, "+").replace(/_/g, "/");
+      var a = decodeURIComponent(escape(atob(b))).split("|");
+      if (a.length < 6) return null;
+      return { producto: String(a[0]).slice(0, 40), personas: numero(a[1]), fecha: String(a[2]).slice(0, 30),
+        detalle: String(a[3]).slice(0, 50), total: numero(a[4]), n: String(a[5]).slice(0, 8) };
+    } catch (e) { return null; }
+  }
+  function linkPedido(p, o) { return linkCliente(p) + (esBase(o) ? "" : "?o=" + codificar(o)); }
+  function pintarPedido(o) {
+    var sub = o.personas + " personas" + (o.detalle ? " · " + o.detalle : "");
+    var vals = { producto: o.producto, sub: sub, total: clp(o.total), fecha: o.fecha, n: o.n };
+    document.querySelectorAll("[data-campo]").forEach(function (el) {
+      var v = vals[el.dataset.campo]; if (v !== undefined) el.textContent = v;
+    });
+  }
+
+  function mensaje(p, o) {
     // Formato de WhatsApp: *negrita*. Mismo contenido que el "after" de HW12, ordenado en líneas.
-    var det = C.detalle.charAt(0).toUpperCase() + C.detalle.slice(1);
+    o = o || pedidoDe(p);
     return "Hola, soy " + C.pastelera + " de *" + C.negocio + "*. Te dejo tu pedido para revisarlo:\n\n" +
-      "*Pedido #" + C.pedido_n + "*\n" +
-      "• " + C.producto + " para " + C.porciones.split(" ")[0] + "\n" +
-      "• Entrega: " + C.fecha + "\n" +
-      "• " + det + "\n" +
-      "*Total: " + C.total + "*\n\n" +
-      linkCliente(p) + "\n\n¿Algo no calza? Respóndeme aquí.";
+      "*Pedido #" + o.n + "*\n" +
+      "• " + o.producto + " para " + o.personas + "\n" +
+      "• Entrega: " + o.fecha + "\n" +
+      (o.detalle ? "• " + capital(o.detalle) + "\n" : "") +
+      "*Total: " + clp(o.total) + "*\n\n" +
+      linkPedido(p, o) + "\n\n¿Algo no calza? Respóndeme aquí.";
   }
 
   // Muestra el texto como lo ve WhatsApp: *texto* en negrita y el link subrayado.
@@ -58,6 +107,9 @@
     var vPedido = document.getElementById("vista-pedido");
     var vOk = document.getElementById("vista-confirmado");
     var btn = document.getElementById("btn-confirmar");
+    var q = /[?&]o=([^&#]+)/.exec(location.search);
+    var desdeLink = q && decodificar(q[1]);
+    if (desdeLink) pintarPedido(desdeLink);
 
     function mostrarConfirmado(iso) {
       vPedido.hidden = true; vOk.hidden = false;
@@ -78,33 +130,73 @@
     });
   }
 
-  /* ---------- Pantalla 1: Order Card ---------- */
+  /* ---------- Pantalla 1: Order Card (editable) ---------- */
   if (pagina === "pastelera") {
     var elegido = leer("of_participante") || "demo";
     var chips = document.querySelectorAll(".chip");
     var ayuda = document.getElementById("ayuda-p");
     var estado = document.getElementById("estado-envio");
+    var form = document.getElementById("form-pedido");
+    var btnEditar = document.getElementById("btn-editar");
+    var f = function (id) { return document.getElementById("f-" + id); };
 
+    function llenarForm(o) {
+      f("clienta").value = o.clienta || ""; f("producto").value = o.producto; f("porciones").value = o.personas;
+      f("total").value = o.total; f("fecha").value = o.fecha; f("detalle").value = o.detalle;
+    }
     function pintar() {
-      chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c.dataset.p === elegido)); });
-      var url = linkCliente(elegido);
-      ayuda.textContent = elegido === "demo" ? "Demo: este link no registra datos." :
-        "Link de " + etiqueta(elegido) + ": " + url;
-      pintarWa(document.getElementById("previa-texto"), mensaje(elegido));
-      document.getElementById("previa-link").href = "../p/demo/index.html";
+      var o = pedidoDe(elegido);
+      chips.forEach(function (c) {
+        c.setAttribute("aria-pressed", String(c.dataset.p === elegido));
+        var nom = pedidoDe(c.dataset.p).clienta;
+        c.textContent = etiqueta(c.dataset.p) + (nom ? " · " + nom : "");
+      });
+      pintarPedido(o);
+      var url = linkPedido(elegido, o);
+      ayuda.textContent = (elegido === "demo" ? "Demo: este link no registra datos. " : "") +
+        (o.clienta ? "Para " + o.clienta + ". " : "") + (esBase(o) ? "Pedido de la prueba." : "Pedido editado.");
+      pintarWa(document.getElementById("previa-texto"), mensaje(elegido, o));
+      document.getElementById("previa-link").href = "../p/demo/index.html" + (esBase(o) ? "" : "?o=" + codificar(o));
       document.getElementById("previa-dominio").textContent = url.replace(/^https?:\/\//, "").split("/")[0];
+      if (!form.hidden) llenarForm(o);
     }
     chips.forEach(function (c) {
       c.addEventListener("click", function () { elegido = c.dataset.p; guardar("of_participante", elegido); estado.textContent = ""; pintar(); });
     });
+    btnEditar.addEventListener("click", function () {
+      form.hidden = !form.hidden;
+      btnEditar.textContent = form.hidden ? "Editar pedido" : "Cerrar edición";
+      if (!form.hidden) { llenarForm(pedidoDe(elegido)); f("clienta").focus(); }
+    });
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var o = {
+        clienta: f("clienta").value.trim(), producto: f("producto").value.trim() || C.producto,
+        personas: numero(f("porciones").value) || numero(C.porciones), total: numero(f("total").value),
+        fecha: f("fecha").value.trim() || C.fecha, detalle: f("detalle").value.trim(), n: C.pedido_n
+      };
+      var b = pedidoBase();
+      var cambia = o.producto !== b.producto || o.personas !== b.personas || o.total !== b.total || o.fecha !== b.fecha || o.detalle !== b.detalle;
+      if (cambia) o.n = nPara(elegido);
+      guardar("of_pedido_" + elegido, JSON.stringify(o));
+      form.hidden = true; btnEditar.textContent = "Editar pedido";
+      estado.textContent = "Pedido de " + etiqueta(elegido) + " guardado.";
+      pintar();
+    });
+    document.getElementById("btn-restablecer").addEventListener("click", function () {
+      var nom = f("clienta").value.trim();
+      guardar("of_pedido_" + elegido, JSON.stringify({ clienta: nom }));
+      estado.textContent = "Se restableció el pedido de la prueba para " + etiqueta(elegido) + ".";
+      llenarForm(pedidoDe(elegido)); pintar();
+    });
     pintar();
 
     document.getElementById("btn-enviar").addEventListener("click", function () {
-      var ahora = new Date();
-      registrar(elegido, "envio");
+      var ahora = new Date(), o = pedidoDe(elegido);
+      registrar(elegido, "envio", { pedidoEditado: esBase(o) ? "no" : "si" });
       guardar("of_local_envio_" + elegido, ahora.toISOString());
-      estado.textContent = "Enviado a " + etiqueta(elegido) + " a las " + horaCorta(ahora) + ". Elige el chat en WhatsApp.";
-      var destino = "https://wa.me/?text=" + encodeURIComponent(mensaje(elegido));
+      estado.textContent = "Enviado a " + (o.clienta || etiqueta(elegido)) + " a las " + horaCorta(ahora) + ". Elige el chat en WhatsApp.";
+      var destino = "https://wa.me/?text=" + encodeURIComponent(mensaje(elegido, o));
       setTimeout(function () { location.href = destino; }, 150);
     });
     document.getElementById("btn-copiar").addEventListener("click", function () {
@@ -152,11 +244,12 @@
           if (ev.evento === "envio" && (!conf || t <= conf) && (!envio || t > envio)) envio = t;
         });
         var tr = document.createElement("tr");
-        var td1 = document.createElement("td"); td1.innerHTML = "<strong></strong>"; td1.firstChild.textContent = "Clienta " + etiqueta(p);
+        var td1 = document.createElement("td"); td1.innerHTML = "<strong></strong>"; var ped = pedidoDe(p); td1.firstChild.textContent = ped.clienta || "Clienta " + etiqueta(p);
+        if (ped.clienta) { var sm = document.createElement("small"); sm.className = "sub-p"; sm.textContent = " " + etiqueta(p) + " · #" + ped.n; td1.appendChild(sm); }
         var td2 = document.createElement("td");
         td2.innerHTML = '<span class="pedido-linea"><span></span><small></small></span>';
-        td2.querySelector("span span").textContent = C.producto + " · " + C.porciones;
-        td2.querySelector("small").textContent = C.fecha + " · " + C.detalle + " · " + C.total;
+        td2.querySelector("span span").textContent = ped.producto + " · " + ped.personas + " personas";
+        td2.querySelector("small").textContent = ped.fecha + (ped.detalle ? " · " + ped.detalle : "") + " · " + clp(ped.total);
         var td3 = document.createElement("td"); var pill = document.createElement("span");
         if (conf) { pill.className = "pill ok"; pill.textContent = "Confirmado · " + horaCorta(conf); }
         else if (envio) { pill.className = "pill enviado"; pill.textContent = "Enviado · " + horaCorta(envio); }
