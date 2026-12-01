@@ -144,7 +144,9 @@
 
   /* ---------- Pantalla 1: Order Card (editable) ---------- */
   if (pagina === "pastelera") {
-    var elegido = leer("of_participante") || "demo";
+    var qp = /[?&]p=([^&#]+)/.exec(location.search);
+    var elegido = (qp && (C.participantes || []).indexOf(decodeURIComponent(qp[1])) >= 0) ? decodeURIComponent(qp[1]) : (leer("of_participante") || "demo");
+    if (qp) guardar("of_participante", elegido);
     var chips = document.querySelectorAll(".chip");
     var ayuda = document.getElementById("ayuda-p");
     var estado = document.getElementById("estado-envio");
@@ -178,9 +180,10 @@
         c.textContent = etiqueta(c.dataset.p) + (nom ? " · " + nom : "");
       });
       pintarPedido(o);
+      document.getElementById("para-nombre").textContent = o.clienta || "Clienta";
       var url = linkPedido(elegido, o);
-      ayuda.textContent = (elegido === "demo" ? "Demo: este link no registra datos. " : "") +
-        (o.clienta ? "Para " + o.clienta + ". " : "") + (esBase(o) ? "Pedido de la prueba." : "Pedido editado.");
+      ayuda.textContent = "Seleccionado: " + etiqueta(elegido) + (elegido === "demo" ? " (no registra datos)" : "") +
+        ". " + (esBase(o) ? "Pedido de la prueba." : "Pedido editado.");
       pintarWa(document.getElementById("previa-texto"), mensaje(elegido, o));
       document.getElementById("previa-link").href = "../p/demo/index.html" + (esBase(o) ? "" : "?o=" + codificar(o));
       document.getElementById("previa-dominio").textContent = url.replace(/^https?:\/\//, "").split("/")[0];
@@ -188,6 +191,9 @@
     }
     chips.forEach(function (c) {
       c.addEventListener("click", function () { elegido = c.dataset.p; guardar("of_participante", elegido); estado.textContent = ""; pintar(); });
+    });
+    document.getElementById("btn-cambiar-clienta").addEventListener("click", function () {
+      if (form.hidden) btnEditar.click(); else f("clienta").focus();
     });
     btnEditar.addEventListener("click", function () {
       form.hidden = !form.hidden;
@@ -202,13 +208,13 @@
       if (cambia) o.n = nPara(elegido);
       guardar("of_pedido_" + elegido, JSON.stringify(o));
       form.hidden = true; btnEditar.textContent = "Editar pedido";
-      estado.textContent = "Pedido de " + etiqueta(elegido) + " guardado.";
+      estado.textContent = "Pedido guardado.";
       pintar();
     });
     document.getElementById("btn-restablecer").addEventListener("click", function () {
       var nom = f("clienta").value.trim();
       guardar("of_pedido_" + elegido, JSON.stringify({ clienta: nom }));
-      estado.textContent = "Se restableció el pedido de la prueba para " + etiqueta(elegido) + ".";
+      estado.textContent = "Se restableció el pedido de la prueba.";
       llenarForm(pedidoDe(elegido)); pintar();
     });
     pintar();
@@ -217,7 +223,7 @@
       var ahora = new Date(), o = pedidoDe(elegido);
       registrar(elegido, "envio", { pedidoEditado: esBase(o) ? "no" : "si" });
       guardar("of_local_envio_" + elegido, ahora.toISOString());
-      estado.textContent = "Enviado a " + (o.clienta || etiqueta(elegido)) + " a las " + horaCorta(ahora) + ". Elige el chat en WhatsApp.";
+      estado.textContent = "Enviado a " + (o.clienta || "la clienta") + " a las " + horaCorta(ahora) + ". Elige el chat en WhatsApp.";
       var destino = "https://wa.me/?text=" + encodeURIComponent(mensaje(elegido, o));
       setTimeout(function () { location.href = destino; }, 150);
     });
@@ -266,8 +272,9 @@
           if (ev.evento === "envio" && (!conf || t <= conf) && (!envio || t > envio)) envio = t;
         });
         var tr = document.createElement("tr");
-        var td1 = document.createElement("td"); td1.innerHTML = "<strong></strong>"; var ped = pedidoDe(p); td1.firstChild.textContent = ped.clienta || "Clienta " + etiqueta(p);
-        if (ped.clienta) { var sm = document.createElement("small"); sm.className = "sub-p"; sm.textContent = " " + etiqueta(p) + " · #" + ped.n; td1.appendChild(sm); }
+        var td1 = document.createElement("td"); td1.innerHTML = "<strong></strong>"; var ped = pedidoDe(p); td1.firstChild.textContent = ped.clienta || "Clienta";
+        td1.title = "Participante " + etiqueta(p);
+        var sm = document.createElement("small"); sm.className = "sub-p"; sm.textContent = "Pedido #" + ped.n; td1.appendChild(sm);
         var td2 = document.createElement("td");
         td2.innerHTML = '<span class="pedido-linea"><span></span><small></small></span>';
         td2.querySelector("span span").textContent = ped.producto + " · " + ped.personas + " personas · " + ped.disenoNombre.split(" (")[0];

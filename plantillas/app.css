@@ -206,3 +206,11 @@ code { font: .88em ui-monospace, SFMono-Regular, Menlo, monospace; background: v
 .fila.total { padding-bottom: 2px; }
 .form-pedido select { font: inherit; font-weight: 400; color: var(--tinta); background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px; padding: 10px 12px; min-height: 44px; width: 100%; }
 .calculo { margin: 0; font-size: .875rem; color: var(--tinta); background: var(--fondo); border: 1px dashed var(--linea); border-radius: 10px; padding: 8px 12px; font-variant-numeric: tabular-nums; }
+
+/* ---------- Destinataria y ajustes de la prueba ---------- */
+.para-fila { display: flex; align-items: center; gap: 10px; border: 1px solid var(--linea); border-radius: 12px; padding: 12px 14px; }
+.para-lbl { color: var(--suave); font-size: .9rem; }
+#para-nombre { margin-right: auto; font-weight: 600; }
+.ajustes { border-top: 1px solid var(--linea); padding-top: 14px; }
+.ajustes summary { cursor: pointer; color: var(--suave); font-size: .875rem; font-weight: 500; }
+.ajustes .para { margin-top: 12px; }

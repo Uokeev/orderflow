@@ -189,10 +189,10 @@ def pagina_pastelera():
         <button id="btn-restablecer" class="btn-sec" type="button">Restablecer</button>
       </div>
     </form>
-    <div class="para">
-      <p class="etiqueta" id="t-part">Enviar a (participante de la prueba)</p>
-      <div class="chips" role="group" aria-labelledby="t-part">{chips}</div>
-      <p class="ayuda" id="ayuda-p"></p>
+    <div class="para-fila">
+      <span class="para-lbl">Para</span>
+      <strong id="para-nombre">Clienta</strong>
+      <button id="btn-cambiar-clienta" class="enlace" type="button">Cambiar</button>
     </div>
     <button id="btn-enviar" class="btn-principal" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-.9.2-3-.6-2.5-1-4.1-3.6-4.2-3.8-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>
@@ -219,6 +219,16 @@ def pagina_pastelera():
       </div>
     </div>
   </section>
+
+  <details class="ajustes" id="ajustes">
+    <summary>Ajustes</summary>
+    <div class="para">
+      <p class="etiqueta" id="t-part">Participante de la prueba</p>
+      <div class="chips" role="group" aria-labelledby="t-part">{chips}</div>
+      <p class="ayuda" id="ayuda-p"></p>
+      <p class="ayuda">También puedes abrir esta página con <code>?p=3</code> al final para elegir el participante sin mostrar este panel.</p>
+    </div>
+  </details>
 </main>"""
     return pagina(f"Nuevo pedido · {cfg['negocio']}", cuerpo, "../", "pastelera")
 

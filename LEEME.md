@@ -39,12 +39,12 @@ Si cambias `config.json` o `plantillas/`, ejecuta `python3 construir.py` y sube 
 6. Prueba: abre `.../p/piloto/`, toca Confirmar y revisa que aparezcan filas en la hoja `Eventos`.
 
 ### 3. Probar la vista previa en WhatsApp (antes de la primera sesión)
-1. Abre `.../pastelera/` en el celular que va a enviar, elige **Piloto** y toca **Enviar al cliente**.
+1. Abre `.../pastelera/?p=piloto` en el celular que va a enviar y toca **Enviar al cliente**.
 2. Envíalo a un número de prueba. Revisa que aparezca la tarjeta "Confirmar pedido · Dulce Taller" con la imagen.
 3. Si la tarjeta no aparece, espera unos segundos con el mensaje escrito antes de enviarlo (WhatsApp la arma mientras escribes). Si sigue sin aparecer, anótalo: es el riesgo 3 de HW12.
 
 ## Durante cada sesión
-1. En `pastelera/` elige el participante (P1…P6) y toca **Enviar al cliente**. Se abre WhatsApp con el mensaje listo; elige el chat de la participante y envía. Si se envía desde otro teléfono, usa **Copiar mensaje**.
+1. Abre `pastelera/?p=1` (o `?p=2`, … según la sesión), o elige el participante en **Ajustes**, el panel plegado al final de la página. El selector no aparece arriba, así que no sale en el video. Luego toca **Enviar al cliente**. Se abre WhatsApp con el mensaje listo; elige el chat de la participante y envía. Si se envía desde otro teléfono, usa **Copiar mensaje**.
 2. Desde ese momento no ayudes. El registro guarda el envío y el Confirmar.
 3. Si una participante abre el link en otro celular o lo abre dos veces, igual queda solo su primer Confirmar en el resumen.
 4. Si necesitas repetir una sesión con la misma persona, usa un link de reserva (`p/7/`, `p/8/`) para no mezclar datos.
